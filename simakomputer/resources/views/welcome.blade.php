@@ -3,7 +3,59 @@
 @section('title', 'simakomputer. | Toko Laptop, PC Rakitan & Komponen Generasi Terbaru')
 
 @section('content')
-    <div class="mx-auto max-w-7xl space-y-12 px-4 pt-5 pb-8 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl space-y-10 px-4 pt-5 pb-8 sm:px-6 lg:px-8">
+        {{-- Top Full Video/Ad Banner (configurable from Admin via MP4 import or video link) --}}
+        @if ($topAdBanner)
+            <aside
+                aria-label="Banner video iklan {{ $topAdBanner->title }}"
+                class="glass-panel glass-card-interactive relative overflow-hidden"
+            >
+                <a
+                    href="{{ $topAdBanner->cta_url }}"
+                    aria-label="Lihat halaman produk {{ $topAdBanner->title }} {{ $topAdBanner->subtitle }}"
+                    class="relative block aspect-video w-full overflow-hidden bg-[#120d22] select-none"
+                >
+                    @if ($topAdBanner->youtubeEmbedUrl())
+                        <iframe
+                            src="{{ $topAdBanner->youtubeEmbedUrl() }}"
+                            title="Video Iklan {{ $topAdBanner->title }}"
+                            width="1280"
+                            height="720"
+                            tabindex="-1"
+                            allow="autoplay; encrypted-media; picture-in-picture"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            class="pointer-events-none block h-full w-full border-0"
+                        ></iframe>
+                        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#120d22] via-[#120d22]/95 to-transparent"></div>
+                        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#120d22] via-[#120d22]/95 to-transparent"></div>
+                    @elseif ($topAdBanner->isDirectVideo())
+                        <video
+                            autoplay
+                            muted
+                            loop
+                            playsinline
+                            preload="auto"
+                            width="1280"
+                            height="720"
+                            poster="{{ $topAdBanner->image_path }}"
+                            class="pointer-events-none block h-full w-full select-none object-cover"
+                        >
+                            <source src="{{ $topAdBanner->video_url }}" type="video/mp4">
+                        </video>
+                    @else
+                        <img
+                            src="{{ $topAdBanner->image_path }}"
+                            alt="{{ $topAdBanner->title }} {{ $topAdBanner->subtitle }}"
+                            width="1280"
+                            height="720"
+                            fetchpriority="high"
+                            class="pointer-events-none block h-full w-full select-none object-cover"
+                        >
+                    @endif
+                </a>
+            </aside>
+        @endif
+
         {{-- Quick Category Ribbon (terinspirasi bilah kategori cepat agreskomputer.com dalam gaya lavender glass) --}}
         <nav aria-label="Kategori cepat produk" class="glass-subtle flex flex-wrap items-center gap-2 px-3 py-2.5">
             <a
@@ -260,7 +312,7 @@
                     </p>
                 </div>
                 <span class="tabular-nums text-sm font-medium text-[var(--ink-muted)]">
-                    {{ $totalActiveProducts }} produk aktif di MySQL
+                    {{ $totalActiveProducts }} produk siap dipilih
                 </span>
             </div>
 
@@ -668,7 +720,7 @@
                         Banner Iklan Toko & Partner Resmi
                     </h2>
                     <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-                        Kampanye promo aktif yang dikelola langsung oleh admin dari database MySQL simakomputer.
+                        Promo pilihan untuk upgrade laptop, monitor OLED, kartu grafis, dan komponen PC bergaransi resmi.
                     </p>
                 </div>
 

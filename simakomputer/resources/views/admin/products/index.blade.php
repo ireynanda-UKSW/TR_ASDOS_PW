@@ -1,15 +1,15 @@
-@extends('layouts.app')
+@extends('admin.layouts.admin')
 
 @section('title', 'Kelola Produk | Admin simakomputer.')
 
 @section('content')
-    <div class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div class="space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">Kelola Produk</h1>
-                <p class="mt-1 text-sm text-[var(--ink-secondary)]">Tambah, perbarui spesifikasi, harga, dan stok unit di database MySQL.</p>
+                <p class="mt-1 text-sm text-[var(--ink-secondary)]">Tambah, perbarui spesifikasi, harga, dan stok seluruh unit etalase.</p>
             </div>
-            @include('admin.partials.nav')
+            <a href="{{ route('admin.products.create') }}" class="btn-lavender text-sm">Tambah Produk Baru</a>
         </div>
 
         <section class="glass-panel p-5">
@@ -60,7 +60,7 @@
                                 <tr>
                                     <td class="py-3.5 pr-4">
                                         <div class="flex items-center gap-3">
-                                            <img src="{{ $product->image_path }}" alt="{{ $product->name }}" width="64" height="48" class="h-12 w-16 rounded-lg object-cover">
+                                            <img src="{{ $product->image_path }}" alt="{{ $product->name }}" width="64" height="48" class="h-12 w-16 rounded-lg bg-white p-1 object-contain">
                                             <div>
                                                 <p class="font-semibold text-[var(--ink-primary)]">{{ $product->name }}</p>
                                                 <p class="text-xs text-[var(--ink-muted)]">{{ $product->processor }}</p>

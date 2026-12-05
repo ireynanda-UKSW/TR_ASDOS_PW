@@ -19,7 +19,7 @@
                 </div>
 
                 <div class="mt-8 space-y-2.5 rounded-xl border border-[var(--divider)] bg-[var(--glass-bg-strong)] p-4">
-                    <p class="text-xs font-bold text-[var(--ink-primary)]">Akun Demo Tersedia (Database MySQL)</p>
+                    <p class="text-xs font-bold text-[var(--ink-primary)]">Akses Cepat Akun Demo</p>
                     <div class="space-y-2 text-xs text-[var(--ink-secondary)]">
                         <div class="flex items-center justify-between gap-2">
                             <span><strong>Admin:</strong> admin@simakomputer.test</span>

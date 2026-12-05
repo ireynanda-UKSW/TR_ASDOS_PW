@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BannerController as AdminBannerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -40,6 +41,7 @@ Route::middleware('auth')->group(function (): void {
         ->prefix('admin')
         ->name('admin.')
         ->group(function (): void {
+            Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('home');
             Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
 
             Route::get('/produk', [AdminProductController::class, 'index'])->name('products.index');
@@ -50,6 +52,7 @@ Route::middleware('auth')->group(function (): void {
             Route::delete('/produk/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
 
             Route::get('/banner', [AdminBannerController::class, 'index'])->name('banners.index');
+            Route::post('/banner/video-atas', [AdminBannerController::class, 'updateTopAd'])->name('banners.top-ad');
             Route::get('/banner/tambah', [AdminBannerController::class, 'create'])->name('banners.create');
             Route::post('/banner', [AdminBannerController::class, 'store'])->name('banners.store');
             Route::get('/banner/{banner}/edit', [AdminBannerController::class, 'edit'])->name('banners.edit');
@@ -58,6 +61,12 @@ Route::middleware('auth')->group(function (): void {
 
             Route::get('/pesanan', [AdminOrderController::class, 'index'])->name('orders.index');
             Route::patch('/pesanan/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+            Route::patch('/pesanan/{order}/pembayaran', [AdminOrderController::class, 'updatePaymentStatus'])->name('orders.payment-status');
+
+            Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users.index');
+            Route::post('/pengguna', [AdminUserController::class, 'store'])->name('users.store');
+            Route::patch('/pengguna/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role');
+            Route::delete('/pengguna/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
         });
 
     Route::middleware('role:pelanggan')
@@ -65,6 +74,7 @@ Route::middleware('auth')->group(function (): void {
         ->name('pelanggan.')
         ->group(function (): void {
             Route::get('/dashboard', PelangganDashboardController::class)->name('dashboard');
+            Route::patch('/pesanan/{order}/pembayaran', [PelangganDashboardController::class, 'updatePaymentStatus'])->name('orders.payment-status');
         });
 
     Route::middleware('role:pelanggan')->group(function (): void {

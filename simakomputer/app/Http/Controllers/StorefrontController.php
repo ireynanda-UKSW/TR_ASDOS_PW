@@ -27,6 +27,11 @@ class StorefrontController extends Controller
             ->orderBy('id')
             ->get();
 
+        $topAdBanner = Banner::query()
+            ->active()
+            ->where('placement', Banner::PLACEMENT_TOP_AD)
+            ->first();
+
         $heroBanners = Banner::query()
             ->active()
             ->where('placement', Banner::PLACEMENT_HERO)
@@ -142,6 +147,7 @@ class StorefrontController extends Controller
             ->values();
 
         return view('welcome', [
+            'topAdBanner' => $topAdBanner,
             'heroBanners' => $heroBanners,
             'spotlightBanners' => $spotlightBanners,
             'promoBanners' => $promoBanners,

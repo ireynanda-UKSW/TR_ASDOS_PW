@@ -201,6 +201,7 @@ class ProductController extends Controller
     private function presetImages(): array
     {
         return [
+            '/images/catalog/asus-proart-p16-rtx-spark.png' => 'ASUS ProArt P16 RTX Spark (Resmi)',
             '/images/catalog/asus-rog-strix-g16.png' => 'ASUS ROG Strix G16 (Resmi)',
             '/images/catalog/acer-predator-triton-14.jpg' => 'Acer Predator Triton 14 OLED',
             '/images/catalog/msi-raider-16-hx.webp' => 'MSI Raider 16 HX (Resmi)',

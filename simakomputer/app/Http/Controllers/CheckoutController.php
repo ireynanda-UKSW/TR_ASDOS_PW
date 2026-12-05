@@ -62,6 +62,8 @@ class CheckoutController extends Controller
             'items' => $items,
             'total' => $total,
             'paymentMethods' => Order::PAYMENT_METHODS,
+            'paymentCatalog' => Order::PAYMENT_CATALOG,
+            'paymentGroups' => Order::groupedPaymentCatalog(),
         ]);
     }
 
@@ -81,6 +83,7 @@ class CheckoutController extends Controller
             'customer_phone' => ['required', 'string', 'max:40'],
             'shipping_address' => ['required', 'string', 'max:1000'],
             'payment_method' => ['required', Rule::in(array_keys(Order::PAYMENT_METHODS))],
+            'payment_status' => ['nullable', Rule::in(array_keys(Order::PAYMENT_STATUSES))],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
             'customer_name.required' => 'Nama penerima wajib diisi.',
@@ -89,8 +92,10 @@ class CheckoutController extends Controller
             'payment_method.required' => 'Pilih metode pembayaran.',
         ]);
 
+        $paymentStatus = $validated['payment_status'] ?? Order::PAYMENT_STATUS_UNPAID;
+
         try {
-            $order = DB::transaction(function () use ($request, $cart, $validated): Order {
+            $order = DB::transaction(function () use ($request, $cart, $validated, $paymentStatus): Order {
                 $products = Product::query()
                     ->whereIn('id', array_keys($cart))
                     ->lockForUpdate()
@@ -118,13 +123,18 @@ class CheckoutController extends Controller
                     ];
                 }
 
+                $orderCode = 'SMK-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+
                 $order = Order::create([
-                    'order_code' => 'SMK-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
+                    'order_code' => $orderCode,
                     'user_id' => $request->user()->id,
                     'customer_name' => $validated['customer_name'],
                     'customer_phone' => $validated['customer_phone'],
                     'shipping_address' => $validated['shipping_address'],
                     'payment_method' => $validated['payment_method'],
+                    'payment_status' => $paymentStatus,
+                    'payment_reference' => Order::generatePaymentReference($validated['payment_method'], $orderCode),
+                    'paid_at' => $paymentStatus === Order::PAYMENT_STATUS_PAID ? now() : null,
                     'notes' => $validated['notes'] ?? null,
                     'total_amount' => $total,
                     'status' => 'menunggu',
@@ -150,8 +160,12 @@ class CheckoutController extends Controller
 
         $request->session()->forget('cart');
 
+        $statusNote = $order->isPaid()
+            ? "Pesanan {$order->order_code} berhasil dibuat dengan status pembayaran Terbayar."
+            : "Pesanan {$order->order_code} berhasil dibuat (Belum Bayar). Lakukan konfirmasi pembayaran di Dashboard Pelanggan.";
+
         return redirect()
             ->route('pelanggan.dashboard')
-            ->with('status', "Pesanan {$order->order_code} berhasil dibuat dan menunggu konfirmasi admin.");
+            ->with('status', $statusNote);
     }
 }

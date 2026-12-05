@@ -3,6 +3,12 @@
 @section('title', 'Checkout Pesanan | simakomputer.')
 
 @section('content')
+    @php
+        $selectedMethod = old('payment_method', 'qris');
+        $selectedMeta = $paymentCatalog[$selectedMethod] ?? reset($paymentCatalog);
+        $selectedPaymentStatus = old('payment_status', \App\Models\Order::PAYMENT_STATUS_UNPAID);
+    @endphp
+
     <div class="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -10,14 +16,14 @@
                     Checkout Pesanan
                 </h1>
                 <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-                    Lengkapi data penerima dan metode pembayaran untuk memproses pesanan Anda.
+                    Lengkapi data penerima, pilih metode pembayaran digital, dan konfirmasi status pembayaran Anda.
                 </p>
             </div>
             <a href="{{ route('cart.index') }}" class="btn-glass text-sm">Kembali ke Keranjang</a>
         </div>
 
         <div class="grid gap-6 lg:grid-cols-12">
-            <form method="POST" action="{{ route('checkout.store') }}" data-loading-form class="glass-panel space-y-5 p-6 sm:p-7 lg:col-span-7">
+            <form method="POST" action="{{ route('checkout.store') }}" data-loading-form class="glass-panel space-y-6 p-6 sm:p-7 lg:col-span-7">
                 @csrf
 
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -46,19 +52,137 @@
                     @enderror
                 </div>
 
-                <fieldset class="space-y-2.5">
-                    <legend class="text-sm font-semibold text-[var(--ink-primary)]">Metode Pembayaran</legend>
-                    <div class="grid gap-2.5 sm:grid-cols-3">
-                        @foreach ($paymentMethods as $key => $label)
-                            <label class="glass-subtle flex items-center gap-2.5 p-3 text-sm font-medium text-[var(--ink-primary)]">
-                                <input type="radio" name="payment_method" value="{{ $key }}" @checked(old('payment_method', 'transfer_bca') === $key)>
-                                <span>{{ $label }}</span>
-                            </label>
-                        @endforeach
-                    </div>
+                <fieldset class="space-y-4" data-payment-selector>
+                    <legend class="text-sm font-bold text-[var(--ink-primary)]">Pilih Metode Pembayaran Digital</legend>
+
+                    @foreach ($paymentGroups as $group)
+                        <div class="space-y-2">
+                            <p class="text-xs font-semibold tracking-wide text-[var(--ink-muted)] uppercase">{{ $group['title'] }}</p>
+                            <div class="grid gap-2.5 sm:grid-cols-2">
+                                @foreach ($group['methods'] as $key => $meta)
+                                    <label class="payment-option-card glass-subtle flex items-center gap-3 p-3 transition">
+                                        <input
+                                            type="radio"
+                                            name="payment_method"
+                                            value="{{ $key }}"
+                                            @checked($selectedMethod === $key)
+                                            data-payment-radio
+                                            data-label="{{ $meta['label'] }}"
+                                            data-logo="{{ $meta['logo'] ?? '' }}"
+                                            data-account-label="{{ $meta['account_label'] }}"
+                                            data-account-number="{{ $meta['account_number'] }}"
+                                            data-instruction="{{ $meta['instruction'] }}"
+                                            data-is-qris="{{ $key === 'qris' ? '1' : '0' }}"
+                                            class="h-4 w-4 shrink-0 accent-[var(--lavender-solid)]"
+                                        >
+                                        <div class="payment-logo-pill shrink-0">
+                                            @if (! empty($meta['logo']))
+                                                <img
+                                                    src="{{ $meta['logo'] }}"
+                                                    alt="Logo {{ $meta['label'] }}"
+                                                    width="76"
+                                                    height="26"
+                                                    loading="lazy"
+                                                    class="max-h-6 max-w-full object-contain"
+                                                >
+                                            @else
+                                                <span class="text-[11px] font-bold text-[#1a142d]">TOKO</span>
+                                            @endif
+                                        </div>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="truncate text-xs font-bold text-[var(--ink-primary)]">{{ $meta['label'] }}</p>
+                                            <p class="truncate text-[11px] text-[var(--ink-muted)]">{{ $meta['subtitle'] }}</p>
+                                        </div>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+
                     @error('payment_method')
                         <p class="mt-1 text-xs font-medium text-[var(--danger-text)]">{{ $message }}</p>
                     @enderror
+
+                    {{-- Live Digital Payment Instruction Box --}}
+                    <div data-payment-panel class="rounded-2xl border border-[var(--glass-outline)] bg-[var(--glass-bg-subtle)] p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div data-payment-panel-logo-wrap class="payment-logo-pill {{ empty($selectedMeta['logo']) ? 'hidden' : '' }}">
+                                    <img
+                                        data-payment-panel-logo
+                                        src="{{ $selectedMeta['logo'] ?? '' }}"
+                                        alt="Logo {{ $selectedMeta['label'] }}"
+                                        width="76"
+                                        height="26"
+                                        class="max-h-6 max-w-full object-contain"
+                                    >
+                                </div>
+                                <div>
+                                    <p class="text-[11px] font-semibold text-[var(--ink-muted)]" data-payment-panel-account-label>{{ $selectedMeta['account_label'] }}</p>
+                                    <p class="tabular-nums text-sm font-bold text-[var(--ink-primary)]" data-payment-panel-number>{{ $selectedMeta['account_number'] }}</p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                data-copy-text="{{ $selectedMeta['account_number'] }}"
+                                data-payment-copy-btn
+                                class="btn-glass min-h-9 px-3 py-1.5 text-xs"
+                            >
+                                Salin Nomor
+                            </button>
+                        </div>
+
+                        <div data-payment-qris-box class="{{ $selectedMethod === 'qris' ? 'flex' : 'hidden' }} flex-wrap items-center gap-4 rounded-xl border border-[var(--divider)] bg-white p-3.5 text-[#1a142d]">
+                            <div aria-label="Kode QRIS simakomputer." class="grid h-24 w-24 shrink-0 grid-cols-7 gap-0.5 rounded-lg border-2 border-[#1a142d] bg-white p-1.5">
+                                @foreach ([1,1,1,0,1,1,1, 1,0,1,0,1,0,1, 1,1,1,1,1,1,1, 0,1,0,1,0,1,0, 1,1,1,0,1,0,1, 1,0,1,1,0,1,1, 1,1,1,0,1,1,1] as $bit)
+                                    <span class="{{ $bit ? 'bg-[#1a142d]' : 'bg-white' }} rounded-[1px]"></span>
+                                @endforeach
+                            </div>
+                            <div class="min-w-0 flex-1 space-y-1">
+                                <img src="/images/payments/qris.svg" alt="QRIS" width="76" height="24" class="h-5 w-auto object-contain">
+                                <p class="text-xs font-bold">NMID: ID1026000088991 (simakomputer.)</p>
+                                <p class="tabular-nums text-xs font-semibold text-[#5b35f5]">Nominal: Rp {{ number_format($total, 0, ',', '.') }}</p>
+                                <p class="text-[11px] text-[#4a4168]">Mendukung GoPay, OVO, DANA, ShopeePay, BCA, Mandiri, BRI, dan BNI.</p>
+                            </div>
+                        </div>
+
+                        <p data-payment-panel-instruction class="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                            {{ $selectedMeta['instruction'] }}
+                        </p>
+                    </div>
+                </fieldset>
+
+                <fieldset class="space-y-2.5">
+                    <legend class="text-sm font-bold text-[var(--ink-primary)]">Konfirmasi Status Pembayaran</legend>
+                    <div class="grid gap-2.5 sm:grid-cols-2">
+                        <label class="payment-option-card glass-subtle flex items-start gap-2.5 p-3.5">
+                            <input
+                                type="radio"
+                                name="payment_status"
+                                value="{{ \App\Models\Order::PAYMENT_STATUS_UNPAID }}"
+                                @checked($selectedPaymentStatus === \App\Models\Order::PAYMENT_STATUS_UNPAID)
+                                class="mt-0.5 h-4 w-4 shrink-0 accent-[var(--lavender-solid)]"
+                            >
+                            <div>
+                                <p class="text-xs font-bold text-[var(--ink-primary)]">Belum Bayar</p>
+                                <p class="mt-0.5 text-[11px] text-[var(--ink-muted)]">Buat pesanan dulu, konfirmasi pembayaran kapan saja dari Dashboard Pelanggan.</p>
+                            </div>
+                        </label>
+
+                        <label class="payment-option-card glass-subtle flex items-start gap-2.5 p-3.5">
+                            <input
+                                type="radio"
+                                name="payment_status"
+                                value="{{ \App\Models\Order::PAYMENT_STATUS_PAID }}"
+                                @checked($selectedPaymentStatus === \App\Models\Order::PAYMENT_STATUS_PAID)
+                                class="mt-0.5 h-4 w-4 shrink-0 accent-[var(--lavender-solid)]"
+                            >
+                            <div>
+                                <p class="text-xs font-bold text-[var(--success-text)]">Sudah Terbayar</p>
+                                <p class="mt-0.5 text-[11px] text-[var(--ink-muted)]">Saya sudah mentransfer / memindai QRIS dan siap dikonfirmasi admin.</p>
+                            </div>
+                        </label>
+                    </div>
                 </fieldset>
 
                 <div>
@@ -67,7 +191,7 @@
                 </div>
 
                 <button type="submit" data-loading-text="Membuat pesanan..." class="btn-lavender w-full">
-                    Buat Pesanan Sekarang
+                    Buat Pesanan & Simpan Pembayaran
                 </button>
             </form>
 
@@ -95,6 +219,26 @@
                     <span class="tabular-nums text-xl font-bold text-[var(--ink-primary)]">
                         Rp {{ number_format($total, 0, ',', '.') }}
                     </span>
+                </div>
+
+                <div class="rounded-xl border border-[var(--divider)] bg-[var(--glass-bg-subtle)] p-3.5">
+                    <p class="text-xs font-semibold text-[var(--ink-primary)]">Didukung Pembayaran Digital Resmi</p>
+                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                        @foreach (['qris', 'gopay', 'ovo', 'dana', 'shopeepay', 'transfer_bca', 'va_mandiri', 'va_bri', 'va_bni'] as $methodKey)
+                            @if (! empty($paymentCatalog[$methodKey]['logo']))
+                                <span class="payment-logo-pill-sm" title="{{ $paymentCatalog[$methodKey]['label'] }}">
+                                    <img
+                                        src="{{ $paymentCatalog[$methodKey]['logo'] }}"
+                                        alt="{{ $paymentCatalog[$methodKey]['label'] }}"
+                                        width="56"
+                                        height="18"
+                                        loading="lazy"
+                                        class="max-h-4 max-w-full object-contain"
+                                    >
+                                </span>
+                            @endif
+                        @endforeach
+                    </div>
                 </div>
             </aside>
         </div>

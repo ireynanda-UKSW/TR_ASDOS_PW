@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
+use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -13,7 +14,7 @@ use Illuminate\View\View;
 class BannerController extends Controller
 {
     /**
-     * List all promotional and brand ad banners.
+     * List all promotional and brand ad banners with a dedicated Top Video Ad quick manager.
      */
     public function index(): View
     {
@@ -23,10 +24,63 @@ class BannerController extends Controller
             ->orderBy('id')
             ->get();
 
+        $topAdBanner = $banners->firstWhere('placement', Banner::PLACEMENT_TOP_AD);
+
+        $products = Product::query()
+            ->active()
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+
         return view('admin.banners.index', [
             'banners' => $banners,
+            'topAdBanner' => $topAdBanner,
+            'products' => $products,
             'placements' => Banner::PLACEMENTS,
         ]);
+    }
+
+    /**
+     * Quickly update the top ProArt video ad banner via uploaded MP4 file or video link.
+     */
+    public function updateTopAd(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'subtitle' => ['required', 'string', 'max:320'],
+            'cta_url' => ['required', 'string', 'max:255'],
+            'video_url' => ['nullable', 'string', 'max:500'],
+            'video_file' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'max:51200'],
+        ], [
+            'title.required' => 'Judul banner video wajib diisi.',
+            'cta_url.required' => 'Tautan produk tujuan wajib diisi.',
+            'video_file.mimetypes' => 'File video harus berformat MP4 atau WebM.',
+            'video_file.max' => 'Ukuran file video maksimal 50MB.',
+        ]);
+
+        $topAd = Banner::query()->firstOrNew(
+            ['placement' => Banner::PLACEMENT_TOP_AD],
+            [
+                'brand_label' => 'ASUS ProArt',
+                'cta_label' => 'Cek Spesifikasi',
+                'image_path' => '/images/catalog/asus-proart-p16-rtx-spark.png',
+                'sort_order' => 1,
+            ]
+        );
+
+        $videoUrl = $this->resolveVideoUrl($request, $validated['video_url'] ?? $topAd->video_url);
+
+        $topAd->fill([
+            'title' => $validated['title'],
+            'subtitle' => $validated['subtitle'],
+            'cta_url' => $validated['cta_url'],
+            'video_url' => $videoUrl,
+            'is_active' => $request->boolean('is_active'),
+        ]);
+        $topAd->save();
+
+        return redirect()
+            ->route('admin.banners.index')
+            ->with('status', 'Banner video iklan atas berhasil diperbarui dan langsung aktif di etalase.');
     }
 
     /**
@@ -52,6 +106,7 @@ class BannerController extends Controller
     {
         $data = $this->validateBanner($request);
         $data['image_path'] = $this->resolveImagePath($request, $data['image_path']);
+        $data['video_url'] = $this->resolveVideoUrl($request, $data['video_url'] ?? null);
 
         Banner::create($data);
 
@@ -79,6 +134,7 @@ class BannerController extends Controller
     {
         $data = $this->validateBanner($request);
         $data['image_path'] = $this->resolveImagePath($request, $data['image_path']);
+        $data['video_url'] = $this->resolveVideoUrl($request, $data['video_url'] ?? null);
 
         $banner->update($data);
 
@@ -115,12 +171,17 @@ class BannerController extends Controller
             'cta_url' => ['required', 'string', 'max:255'],
             'image_path' => ['required', 'string', 'max:255'],
             'image_file' => ['nullable', 'image', 'max:4096'],
+            'video_url' => ['nullable', 'string', 'max:500'],
+            'video_file' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'max:51200'],
             'placement' => ['required', Rule::in(array_keys(Banner::PLACEMENTS))],
             'sort_order' => ['required', 'integer', 'min:0', 'max:999'],
+        ], [
+            'video_file.mimetypes' => 'File video harus berformat MP4 atau WebM.',
+            'video_file.max' => 'Ukuran file video maksimal 50MB.',
         ]);
 
         $validated['is_active'] = $request->boolean('is_active');
-        unset($validated['image_file']);
+        unset($validated['image_file'], $validated['video_file']);
 
         return $validated;
     }
@@ -142,6 +203,34 @@ class BannerController extends Controller
     }
 
     /**
+     * Save an uploaded MP4/WebM file, clear video if requested, or keep/sanitize the entered video link.
+     */
+    private function resolveVideoUrl(Request $request, ?string $inputUrl): ?string
+    {
+        if ($request->boolean('clear_video')) {
+            return null;
+        }
+
+        if ($request->hasFile('video_file')) {
+            $file = $request->file('video_file');
+            $dir = public_path('videos');
+            if (! is_dir($dir)) {
+                mkdir($dir, 0777, true);
+            }
+
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'mp4');
+            $filename = 'ad-' . now()->format('YmdHis') . '-' . Str::random(6) . '.' . $ext;
+            $file->move($dir, $filename);
+
+            return '/videos/' . $filename;
+        }
+
+        $trimmed = trim((string) $inputUrl);
+
+        return $trimmed !== '' ? $trimmed : null;
+    }
+
+    /**
      * Local preset banner visuals.
      *
      * @return array<string, string>
@@ -149,6 +238,7 @@ class BannerController extends Controller
     private function presetImages(): array
     {
         return [
+            '/images/catalog/asus-proart-p16-rtx-spark.png' => 'ASUS ProArt P16 RTX Spark (Poster Video)',
             '/images/banner-simakomputer.jpg' => 'Banner Showroom simakomputer.',
             '/images/banner-asus-rog.jpg' => 'Banner ASUS ROG 2026',
             '/images/banner-acer-predator.jpg' => 'Banner Acer Predator 2026',

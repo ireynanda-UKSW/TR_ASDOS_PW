@@ -24,6 +24,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
+    @include('partials.toast')
+
+    <div data-page-shell data-layout="storefront" class="flex min-h-screen flex-1 flex-col">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn-lavender">
         Lewati ke konten utama
     </a>
@@ -153,48 +156,61 @@
         </div>
     </header>
 
-    @if (session('status') || session('error'))
-        <div class="mx-auto mt-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-            @if (session('status'))
-                <div role="status" class="rounded-xl border border-[var(--success-border)] bg-[var(--success-bg)] px-4 py-3 text-sm font-medium text-[var(--success-text)]">
-                    {{ session('status') }}
-                </div>
-            @endif
-            @if (session('error'))
-                <div role="alert" class="rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]">
-                    {{ session('error') }}
-                </div>
-            @endif
-        </div>
-    @endif
-
     <main id="main-content" class="flex-1">
         @yield('content')
     </main>
 
     <footer class="mt-16 border-t border-[var(--divider)] bg-[var(--glass-bg-subtle)] backdrop-blur-md">
-        <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-            <div class="max-w-md space-y-2">
-                <a href="{{ route('home') }}" class="inline-flex items-baseline text-lg font-bold tracking-tight text-[var(--ink-primary)]">
-                    <span>simakomputer</span><span class="text-[var(--lavender-solid)]">.</span>
-                </a>
-                <p class="text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    Toko laptop generasi terbaru dan PC rakitan kustom dengan stok langsung terhubung ke basis data MySQL.
-                </p>
+        <div class="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+            <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+                <div class="max-w-md space-y-2">
+                    <a href="{{ route('home') }}" class="inline-flex items-baseline text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+                        <span>simakomputer</span><span class="text-[var(--lavender-solid)]">.</span>
+                    </a>
+                    <p class="text-sm leading-relaxed text-[var(--ink-secondary)]">
+                        Lengkapi setup impian Anda bersama simakomputer. Pilihan laptop gaming, ultrabook kreator, monitor OLED, dan PC rakitan kustom bergaransi resmi yang siap kirim hari ini.
+                    </p>
+                </div>
+
+                <nav aria-label="Tautan footer" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-[var(--ink-secondary)]">
+                    <a href="{{ route('home') }}#katalog" class="hover:text-[var(--lavender-solid)]">Katalog</a>
+                    <a href="{{ route('home') }}#promo" class="hover:text-[var(--lavender-solid)]">Banner Promo</a>
+                    <a href="{{ route('cart.index') }}" class="hover:text-[var(--lavender-solid)]">Keranjang</a>
+                    @auth
+                        <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="hover:text-[var(--lavender-solid)]">Dashboard</a>
+                        @if (auth()->user()->isAdmin())
+                            <a href="{{ route('admin.home') }}" class="hover:text-[var(--lavender-solid)]">Portal Admin</a>
+                        @endif
+                    @else
+                        <a href="{{ route('login') }}" class="hover:text-[var(--lavender-solid)]">Masuk</a>
+                        <a href="{{ route('register') }}" class="hover:text-[var(--lavender-solid)]">Daftar</a>
+                        <a href="{{ route('admin.home') }}" class="hover:text-[var(--lavender-solid)]">Portal Admin</a>
+                    @endauth
+                </nav>
             </div>
 
-            <nav aria-label="Tautan footer" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-[var(--ink-secondary)]">
-                <a href="{{ route('home') }}#katalog" class="hover:text-[var(--lavender-solid)]">Katalog</a>
-                <a href="{{ route('home') }}#promo" class="hover:text-[var(--lavender-solid)]">Banner Promo</a>
-                <a href="{{ route('cart.index') }}" class="hover:text-[var(--lavender-solid)]">Keranjang</a>
-                @auth
-                    <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="hover:text-[var(--lavender-solid)]">Dashboard</a>
-                @else
-                    <a href="{{ route('login') }}" class="hover:text-[var(--lavender-solid)]">Masuk</a>
-                    <a href="{{ route('register') }}" class="hover:text-[var(--lavender-solid)]">Daftar</a>
-                @endauth
-            </nav>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--divider)] pt-5">
+                <p class="text-xs font-semibold text-[var(--ink-muted)]">Metode Pembayaran Digital</p>
+                <div class="flex flex-wrap items-center gap-2">
+                    @foreach ([
+                        ['src' => '/images/payments/qris.svg', 'alt' => 'QRIS'],
+                        ['src' => '/images/payments/gopay.svg', 'alt' => 'GoPay'],
+                        ['src' => '/images/payments/ovo.svg', 'alt' => 'OVO'],
+                        ['src' => '/images/payments/dana.svg', 'alt' => 'DANA'],
+                        ['src' => '/images/payments/shopeepay.svg', 'alt' => 'ShopeePay'],
+                        ['src' => '/images/payments/bca.svg', 'alt' => 'Bank BCA'],
+                        ['src' => '/images/payments/mandiri.svg', 'alt' => 'Bank Mandiri'],
+                        ['src' => '/images/payments/bri.svg', 'alt' => 'Bank BRI'],
+                        ['src' => '/images/payments/bni.svg', 'alt' => 'Bank BNI'],
+                    ] as $logo)
+                        <span class="payment-logo-pill-sm" title="{{ $logo['alt'] }}">
+                            <img src="{{ $logo['src'] }}" alt="{{ $logo['alt'] }}" width="56" height="18" loading="lazy" class="max-h-4 max-w-full object-contain">
+                        </span>
+                    @endforeach
+                </div>
+            </div>
         </div>
     </footer>
+    </div>
 </body>
 </html>

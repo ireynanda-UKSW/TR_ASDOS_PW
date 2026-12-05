@@ -193,6 +193,25 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ],
 
+            [
+                'name' => 'ASUS ProArt P16 (H7607) NVIDIA RTX Spark N1X / 128GB / 2TB / 4K OLED 120Hz 2Y',
+                'slug' => 'asus-proart-p16-h7607-rtx-spark-128gb',
+                'brand' => 'ASUS',
+                'category' => 'Ultrabook & Kreator',
+                'generation' => 'NVIDIA RTX Spark N1X (Grace + Blackwell RTX)',
+                'processor' => 'NVIDIA Grace 20-Core CPU (hingga 4.1 GHz)',
+                'gpu' => 'NVIDIA Blackwell RTX 6.144 CUDA Cores (1 PetaFLOP FP4)',
+                'ram' => '128GB LPDDR5X Unified Memory',
+                'storage' => '2TB PCIe 4.0 NVMe M.2 SSD',
+                'display' => '16" 4K (3840x2400) ASUS Lumina Pro OLED Touch 120Hz 1600 nits',
+                'price' => 112999000,
+                'original_price' => 115999000,
+                'stock' => 3,
+                'image_path' => '/images/catalog/asus-proart-p16-rtx-spark.png',
+                'description' => 'Workstation kreator ultra-tipis 12.9 mm (1.77 kg) bertenaga NVIDIA RTX Spark N1X dengan 128GB Unified Memory, layar 4K Lumina Pro OLED terkalibrasi Pantone, baterai 99.9 Wh, dan ketahanan MIL-STD-810H untuk workflow lokal 3D, video 8K, dan pemrosesan model besar.',
+                'is_featured' => false,
+                'is_active' => true,
+            ],
             // PC Rakitan Gaming (Referensi seri GTR ONE PLUS & ONE FOR ALL agreskomputer.com)
             [
                 'name' => 'simakomputer. GTR ONE PLUS Ryzen 7 7800X3D / RTX 5060 Ti 16GB / 32GB / 1TB',
@@ -420,6 +439,18 @@ class DatabaseSeeder extends Seeder
 
         $banners = [
             [
+                'title' => 'ASUS ProArt P16 (H7607)',
+                'subtitle' => 'NVIDIA RTX Spark N1X 128GB',
+                'brand_label' => 'ASUS ProArt',
+                'cta_label' => 'Cek Spesifikasi',
+                'cta_url' => '/produk/asus-proart-p16-h7607-rtx-spark-128gb',
+                'image_path' => '/images/catalog/asus-proart-p16-rtx-spark.png',
+                'video_url' => '/videos/banner-proart-rtx-spark.mp4',
+                'placement' => Banner::PLACEMENT_TOP_AD,
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+            [
                 'title' => 'simakomputer. GTR ONE PLUS: Rakitan RTX 5060 Ti 16GB Siap Pakai',
                 'subtitle' => 'Konfigurasi desktop gaming 2K dengan Ryzen 7 7800X3D, RAM 32GB DDR5, dan SSD 1TB NVMe. Bergaransi komponen resmi Indonesia dengan uji beban sebelum pengiriman.',
                 'brand_label' => 'simakomputer. Custom Rig',
@@ -498,7 +529,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'title' => 'MSI Raider 16 HX, Lenovo Legion Pro 7i & MacBook Pro M4 Max',
-                'subtitle' => 'Pilihan laptop performa tinggi untuk rendering 3D, pemrograman, dan gaming kompetitif dengan stok aktif tercatat langsung di database.',
+                'subtitle' => 'Pilihan laptop performa tinggi untuk rendering 3D, pemrograman, dan gaming kompetitif dengan stok siap kirim hari ini.',
                 'brand_label' => 'Partner Laptop Resmi',
                 'cta_label' => 'Lihat Laptop Gaming',
                 'cta_url' => '/?category=Laptop+Gaming#katalog',

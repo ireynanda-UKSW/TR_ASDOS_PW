@@ -1,51 +1,121 @@
-@extends('layouts.app')
+@extends('admin.layouts.admin')
 
 @section('title', 'Kelola Pesanan | Admin simakomputer.')
 
 @section('content')
-    <div class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div class="space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">Pesanan Pelanggan</h1>
-                <p class="mt-1 text-sm text-[var(--ink-secondary)]">Perbarui status pemrosesan dan pengiriman pesanan yang masuk.</p>
+                <p class="mt-1 text-sm text-[var(--ink-secondary)]">Konfirmasi status pembayaran (Terbayar / Belum Bayar) serta perbarui status pemrosesan dan pengiriman pesanan.</p>
             </div>
-            @include('admin.partials.nav')
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="chip-paid tabular-nums">{{ $paidCount }} Terbayar</span>
+                <span class="chip-unpaid tabular-nums">{{ $unpaidCount }} Belum Bayar</span>
+            </div>
         </div>
 
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('admin.orders.index') }}" class="{{ $activeStatus === '' ? 'btn-lavender' : 'btn-glass' }} text-xs sm:text-sm">Semua Status</a>
-            @foreach ($statuses as $key => $label)
-                <a href="{{ route('admin.orders.index', ['status' => $key]) }}" class="{{ $activeStatus === $key ? 'btn-lavender' : 'btn-glass' }} text-xs sm:text-sm">
-                    {{ $label }}
+        <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-[var(--ink-muted)]">Pembayaran:</span>
+                <a href="{{ route('admin.orders.index', array_filter(['status' => $activeStatus])) }}" class="{{ $activePaymentStatus === '' ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
+                    Semua Pembayaran
                 </a>
-            @endforeach
+                @foreach ($paymentStatuses as $payKey => $payLabel)
+                    <a href="{{ route('admin.orders.index', array_filter(['status' => $activeStatus, 'payment_status' => $payKey])) }}" class="{{ $activePaymentStatus === $payKey ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
+                        {{ $payLabel }}
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-[var(--ink-muted)]">Pengiriman:</span>
+                <a href="{{ route('admin.orders.index', array_filter(['payment_status' => $activePaymentStatus])) }}" class="{{ $activeStatus === '' ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
+                    Semua Status
+                </a>
+                @foreach ($statuses as $key => $label)
+                    <a href="{{ route('admin.orders.index', array_filter(['status' => $key, 'payment_status' => $activePaymentStatus])) }}" class="{{ $activeStatus === $key ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
+                        {{ $label }}
+                    </a>
+                @endforeach
+            </div>
         </div>
 
         <section class="space-y-4">
             @forelse ($orders as $order)
                 <article class="glass-panel p-5 sm:p-6">
                     <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--divider)] pb-4">
-                        <div class="space-y-1">
-                            <p class="tabular-nums text-base font-bold text-[var(--ink-primary)]">{{ $order->order_code }}</p>
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <p class="tabular-nums text-base font-bold text-[var(--ink-primary)]">{{ $order->order_code }}</p>
+                                @if ($order->isPaid())
+                                    <span class="chip-paid">
+                                        <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                            <path d="M20 6 9 17l-5-5" />
+                                        </svg>
+                                        <span>Terbayar</span>
+                                    </span>
+                                @else
+                                    <span class="chip-unpaid">
+                                        <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path d="M12 7v5l3 2" />
+                                        </svg>
+                                        <span>Belum Bayar</span>
+                                    </span>
+                                @endif
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">
+                                @if ($order->paymentLogo())
+                                    <span class="payment-logo-pill-sm" title="{{ $order->paymentLabel() }}">
+                                        <img src="{{ $order->paymentLogo() }}" alt="Logo {{ $order->paymentLabel() }}" width="56" height="18" class="max-h-4 max-w-full object-contain">
+                                    </span>
+                                @endif
+                                <strong class="text-[var(--ink-primary)]">{{ $order->paymentLabel() }}</strong>
+                                @if ($order->payment_reference)
+                                    <span class="tabular-nums text-[var(--ink-muted)]">({{ $order->payment_reference }})</span>
+                                @endif
+                                @if ($order->isPaid() && $order->paid_at)
+                                    <span class="text-[var(--success-text)]">Dibayar {{ $order->paid_at->format('d M Y, H:i') }}</span>
+                                @endif
+                            </div>
+
                             <p class="text-xs text-[var(--ink-secondary)]">
                                 {{ $order->customer_name }} ({{ $order->customer_phone }}) / Akun: {{ $order->user?->email ?? '-' }}
                             </p>
                             <p class="text-xs text-[var(--ink-muted)]">
-                                {{ $order->shipping_address }} ({{ $order->paymentLabel() }})
+                                {{ $order->shipping_address }}
                             </p>
                         </div>
 
-                        <form method="POST" action="{{ route('admin.orders.status', $order) }}" data-loading-form class="flex flex-wrap items-center gap-2">
-                            @csrf
-                            @method('PATCH')
-                            <label for="status-{{ $order->id }}" class="sr-only">Status pesanan {{ $order->order_code }}</label>
-                            <select id="status-{{ $order->id }}" name="status" class="field-glass w-48 text-sm">
-                                @foreach ($statuses as $key => $label)
-                                    <option value="{{ $key }}" @selected($order->status === $key)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                            <button type="submit" data-loading-text="Menyimpan..." class="btn-lavender text-xs sm:text-sm">Perbarui Status</button>
-                        </form>
+                        <div class="flex flex-col items-end gap-2">
+                            <form method="POST" action="{{ route('admin.orders.payment-status', $order) }}" data-loading-form class="flex flex-wrap items-center gap-2">
+                                @csrf
+                                @method('PATCH')
+                                <label for="payment-{{ $order->id }}" class="sr-only">Status pembayaran {{ $order->order_code }}</label>
+                                <select id="payment-{{ $order->id }}" name="payment_status" class="field-glass w-44 text-xs sm:text-sm">
+                                    @foreach ($paymentStatuses as $payKey => $payLabel)
+                                        <option value="{{ $payKey }}" @selected($order->payment_status === $payKey)>{{ $payLabel }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" data-loading-text="Menyimpan..." class="btn-glass text-xs sm:text-sm">
+                                    Konfirmasi Bayar
+                                </button>
+                            </form>
+
+                            <form method="POST" action="{{ route('admin.orders.status', $order) }}" data-loading-form class="flex flex-wrap items-center gap-2">
+                                @csrf
+                                @method('PATCH')
+                                <label for="status-{{ $order->id }}" class="sr-only">Status pesanan {{ $order->order_code }}</label>
+                                <select id="status-{{ $order->id }}" name="status" class="field-glass w-44 text-xs sm:text-sm">
+                                    @foreach ($statuses as $key => $label)
+                                        <option value="{{ $key }}" @selected($order->status === $key)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" data-loading-text="Menyimpan..." class="btn-lavender text-xs sm:text-sm">Perbarui Status</button>
+                            </form>
+                        </div>
                     </div>
 
                     <ul class="mt-3 space-y-1.5 text-sm">

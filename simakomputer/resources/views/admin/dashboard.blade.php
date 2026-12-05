@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('admin.layouts.admin')
 
 @section('title', 'Dashboard Admin | simakomputer.')
 
 @section('content')
-    <div class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div class="space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <span class="chip-lavender">Panel Pengelola</span>
@@ -11,15 +11,18 @@
                     Dashboard Admin
                 </h1>
                 <p class="mt-1 text-sm text-[var(--ink-secondary)]">
-                    Selamat datang, {{ $user->name }}. Semua angka di bawah dibaca langsung dari database MySQL simakomputer.
+                    Selamat datang, {{ $user->name }}. Kelola stok produk, banner promo etalase, pesanan pelanggan, dan akun pengguna dari satu layar.
                 </p>
             </div>
-            @include('admin.partials.nav')
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('admin.products.create') }}" class="btn-lavender text-sm">Tambah Produk</a>
+                <a href="{{ route('admin.banners.create') }}" class="btn-glass text-sm">Tambah Banner</a>
+            </div>
         </div>
 
-        <section aria-label="Metrik toko" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section aria-label="Metrik toko" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div class="glass-card p-5">
-                <p class="text-xs font-semibold text-[var(--ink-muted)]">Total Produk Aktif</p>
+                <p class="text-xs font-semibold text-[var(--ink-muted)]">Produk Aktif</p>
                 <p class="tabular-nums mt-2 text-2xl font-bold text-[var(--ink-primary)]">
                     {{ $stats['active_products'] }} <span class="text-sm font-medium text-[var(--ink-muted)]">/ {{ $stats['total_products'] }}</span>
                 </p>
@@ -45,8 +48,8 @@
             </div>
         </section>
 
-        <div class="grid gap-6 lg:grid-cols-12">
-            <section aria-labelledby="pesanan-terbaru-heading" class="glass-panel p-6 lg:col-span-7">
+        <div class="grid gap-6 xl:grid-cols-12">
+            <section aria-labelledby="pesanan-terbaru-heading" class="glass-panel p-6 xl:col-span-7">
                 <div class="flex items-center justify-between gap-3">
                     <h2 id="pesanan-terbaru-heading" class="text-lg font-bold text-[var(--ink-primary)]">Pesanan Terbaru</h2>
                     <a href="{{ route('admin.orders.index') }}" class="text-sm font-semibold text-[var(--lavender-solid)] hover:underline">Kelola Semua</a>
@@ -63,6 +66,7 @@
                                 <tr class="border-b border-[var(--divider)] text-xs text-[var(--ink-muted)]">
                                     <th class="py-2.5 pr-3 font-semibold">Kode</th>
                                     <th class="py-2.5 pr-3 font-semibold">Penerima</th>
+                                    <th class="py-2.5 pr-3 font-semibold">Pembayaran</th>
                                     <th class="py-2.5 pr-3 font-semibold">Total</th>
                                     <th class="py-2.5 font-semibold">Status</th>
                                 </tr>
@@ -72,6 +76,16 @@
                                     <tr>
                                         <td class="tabular-nums py-3 pr-3 font-semibold text-[var(--ink-primary)]">{{ $order->order_code }}</td>
                                         <td class="py-3 pr-3 text-[var(--ink-secondary)]">{{ $order->customer_name }}</td>
+                                        <td class="py-3 pr-3">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                @if ($order->paymentLogo())
+                                                    <span class="payment-logo-pill-sm" title="{{ $order->paymentLabel() }}">
+                                                        <img src="{{ $order->paymentLogo() }}" alt="{{ $order->paymentLabel() }}" width="48" height="16" class="max-h-3.5 max-w-full object-contain">
+                                                    </span>
+                                                @endif
+                                                <span class="{{ $order->isPaid() ? 'chip-paid' : 'chip-unpaid' }}">{{ $order->paymentStatusLabel() }}</span>
+                                            </div>
+                                        </td>
                                         <td class="tabular-nums py-3 pr-3 font-semibold text-[var(--ink-primary)]">{{ $order->formattedTotal() }}</td>
                                         <td class="py-3"><span class="chip-lavender">{{ $order->statusLabel() }}</span></td>
                                     </tr>
@@ -82,10 +96,10 @@
                 @endif
             </section>
 
-            <section aria-labelledby="stok-menipis-heading" class="glass-panel p-6 lg:col-span-5">
+            <section aria-labelledby="stok-menipis-heading" class="glass-panel p-6 xl:col-span-5">
                 <div class="flex items-center justify-between gap-3">
                     <h2 id="stok-menipis-heading" class="text-lg font-bold text-[var(--ink-primary)]">Stok Perlu Perhatian</h2>
-                    <a href="{{ route('admin.products.create') }}" class="text-sm font-semibold text-[var(--lavender-solid)] hover:underline">Tambah Produk</a>
+                    <a href="{{ route('admin.products.index') }}" class="text-sm font-semibold text-[var(--lavender-solid)] hover:underline">Lihat Katalog</a>
                 </div>
 
                 @if ($lowStockProducts->isEmpty())
@@ -113,10 +127,13 @@
 
         <section aria-labelledby="pengguna-heading" class="glass-panel p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="pengguna-heading" class="text-lg font-bold text-[var(--ink-primary)]">Pengguna Terdaftar</h2>
-                <p class="tabular-nums text-xs font-medium text-[var(--ink-muted)]">
-                    Total {{ $stats['total_users'] }} akun ({{ $stats['total_admins'] }} admin, {{ $stats['total_pelanggan'] }} pelanggan)
-                </p>
+                <div>
+                    <h2 id="pengguna-heading" class="text-lg font-bold text-[var(--ink-primary)]">Pengguna Terdaftar</h2>
+                    <p class="tabular-nums text-xs font-medium text-[var(--ink-muted)]">
+                        Total {{ $stats['total_users'] }} akun ({{ $stats['total_admins'] }} admin, {{ $stats['total_pelanggan'] }} pelanggan)
+                    </p>
+                </div>
+                <a href="{{ route('admin.users.index') }}" class="btn-glass text-xs sm:text-sm">Kelola Pengguna</a>
             </div>
 
             <div class="mt-4 overflow-x-auto">

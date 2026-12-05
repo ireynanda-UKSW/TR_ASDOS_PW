@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('admin.layouts.admin')
 
 @section('title', ($product->exists ? 'Edit Produk' : 'Tambah Produk') . ' | Admin simakomputer.')
 
 @section('content')
-    <div class="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div class="max-w-4xl space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
