@@ -1,14 +1,25 @@
 <?php
 
+use App\Http\Controllers\Admin\BannerController as AdminBannerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Pelanggan\DashboardController as PelangganDashboardController;
+use App\Http\Controllers\StorefrontController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [StorefrontController::class, 'index'])->name('home');
+Route::get('/produk/{product:slug}', [StorefrontController::class, 'show'])->name('products.show');
+
+Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+Route::post('/keranjang/tambah/{product}', [CartController::class, 'add'])->name('cart.add');
+Route::patch('/keranjang/ubah/{product}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/keranjang/hapus/{product}', [CartController::class, 'remove'])->name('cart.remove');
+Route::delete('/keranjang/kosongkan', [CartController::class, 'clear'])->name('cart.clear');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -30,6 +41,23 @@ Route::middleware('auth')->group(function (): void {
         ->name('admin.')
         ->group(function (): void {
             Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
+
+            Route::get('/produk', [AdminProductController::class, 'index'])->name('products.index');
+            Route::get('/produk/tambah', [AdminProductController::class, 'create'])->name('products.create');
+            Route::post('/produk', [AdminProductController::class, 'store'])->name('products.store');
+            Route::get('/produk/{product}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
+            Route::put('/produk/{product}', [AdminProductController::class, 'update'])->name('products.update');
+            Route::delete('/produk/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
+
+            Route::get('/banner', [AdminBannerController::class, 'index'])->name('banners.index');
+            Route::get('/banner/tambah', [AdminBannerController::class, 'create'])->name('banners.create');
+            Route::post('/banner', [AdminBannerController::class, 'store'])->name('banners.store');
+            Route::get('/banner/{banner}/edit', [AdminBannerController::class, 'edit'])->name('banners.edit');
+            Route::put('/banner/{banner}', [AdminBannerController::class, 'update'])->name('banners.update');
+            Route::delete('/banner/{banner}', [AdminBannerController::class, 'destroy'])->name('banners.destroy');
+
+            Route::get('/pesanan', [AdminOrderController::class, 'index'])->name('orders.index');
+            Route::patch('/pesanan/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
         });
 
     Route::middleware('role:pelanggan')
@@ -38,4 +66,9 @@ Route::middleware('auth')->group(function (): void {
         ->group(function (): void {
             Route::get('/dashboard', PelangganDashboardController::class)->name('dashboard');
         });
+
+    Route::middleware('role:pelanggan')->group(function (): void {
+        Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+        Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    });
 });

@@ -1,97 +1,71 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar Pelanggan - SimaKomputer')
+@section('title', 'Daftar Pelanggan | simakomputer.')
 
 @section('content')
-<main class="auth-wrapper">
-    <div class="auth-card">
-        <div class="auth-header">
-            <h1>Daftar Akun Pelanggan</h1>
-            <p>Buat akun baru untuk mengakses layanan pelanggan</p>
-        </div>
+    <div class="mx-auto flex max-w-5xl items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+        <div class="glass-panel grid w-full overflow-hidden lg:grid-cols-12">
+            <div class="flex flex-col justify-between bg-[var(--lavender-soft)]/70 p-8 lg:col-span-5">
+                <div class="space-y-3">
+                    <a href="{{ route('home') }}" class="inline-flex items-baseline text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+                        <span>simakomputer</span><span class="text-[var(--lavender-solid)]">.</span>
+                    </a>
+                    <h1 class="text-2xl font-bold leading-snug text-[var(--ink-primary)]">
+                        Buat Akun Pelanggan Baru
+                    </h1>
+                    <p class="text-sm leading-relaxed text-[var(--ink-secondary)]">
+                        Daftar untuk menyimpan riwayat transaksi laptop dan PC rakitan, menyelesaikan checkout, serta memantau status pengiriman secara langsung.
+                    </p>
+                </div>
 
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                Periksa kembali data yang Anda masukkan.
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('register.store') }}">
-            @csrf
-
-            <div class="form-group">
-                <label for="name" class="form-label">Nama Lengkap</label>
-                <input
-                    id="name"
-                    type="text"
-                    name="name"
-                    value="{{ old('name') }}"
-                    required
-                    autofocus
-                    autocomplete="name"
-                    placeholder="Masukkan nama lengkap"
-                    class="form-control @error('name') is-invalid @enderror"
-                >
-                @error('name')
-                    <div class="error-text">{{ $message }}</div>
-                @enderror
+                <p class="mt-8 text-xs text-[var(--ink-muted)]">
+                    Pendaftaran publik selalu dibuat dengan peran pelanggan untuk menjaga keamanan akses admin.
+                </p>
             </div>
 
-            <div class="form-group">
-                <label for="email" class="form-label">Email</label>
-                <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    value="{{ old('email') }}"
-                    required
-                    autocomplete="email"
-                    placeholder="nama@email.com"
-                    class="form-control @error('email') is-invalid @enderror"
-                >
-                @error('email')
-                    <div class="error-text">{{ $message }}</div>
-                @enderror
+            <div class="p-8 sm:p-10 lg:col-span-7">
+                <form method="POST" action="{{ route('register.store') }}" data-loading-form class="space-y-4">
+                    @csrf
+
+                    <div>
+                        <label for="name" class="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]">Nama Lengkap</label>
+                        <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name" placeholder="Nama lengkap Anda" class="field-glass">
+                        @error('name')
+                            <p role="alert" class="mt-1 text-xs font-medium text-[var(--danger-text)]">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="email" class="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]">Email</label>
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="nama@email.com" class="field-glass">
+                        @error('email')
+                            <p role="alert" class="mt-1 text-xs font-medium text-[var(--danger-text)]">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="password" class="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]">Password</label>
+                        <input id="password" type="password" name="password" required autocomplete="new-password" placeholder="Minimal 8 karakter" class="field-glass">
+                        @error('password')
+                            <p role="alert" class="mt-1 text-xs font-medium text-[var(--danger-text)]">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="password_confirmation" class="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]">Konfirmasi Password</label>
+                        <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" placeholder="Ulangi password" class="field-glass">
+                    </div>
+
+                    <button type="submit" data-loading-text="Mendaftarkan akun..." class="btn-lavender mt-2 w-full">
+                        Daftar Sekarang
+                    </button>
+                </form>
+
+                <p class="mt-6 text-center text-sm text-[var(--ink-secondary)]">
+                    Sudah punya akun?
+                    <a href="{{ route('login') }}" class="font-semibold text-[var(--lavender-solid)] underline">Masuk di sini</a>
+                </p>
             </div>
-
-            <div class="form-group">
-                <label for="password" class="form-label">Password</label>
-                <input
-                    id="password"
-                    type="password"
-                    name="password"
-                    required
-                    autocomplete="new-password"
-                    placeholder="Minimal 8 karakter"
-                    class="form-control @error('password') is-invalid @enderror"
-                >
-                @error('password')
-                    <div class="error-text">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div class="form-group">
-                <label for="password_confirmation" class="form-label">Konfirmasi Password</label>
-                <input
-                    id="password_confirmation"
-                    type="password"
-                    name="password_confirmation"
-                    required
-                    autocomplete="new-password"
-                    placeholder="Ulangi password"
-                    class="form-control"
-                >
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-block">
-                Daftar sebagai Pelanggan
-            </button>
-        </form>
-
-        <div class="auth-footer">
-            Sudah punya akun?
-            <a href="{{ route('login') }}">Masuk di sini</a>
         </div>
     </div>
-</main>
 @endsection

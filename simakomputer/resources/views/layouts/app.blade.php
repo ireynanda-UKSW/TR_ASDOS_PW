@@ -4,389 +4,197 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'SimaKomputer')</title>
-    <style>
-        :root {
-            --bg: #f4f6fb;
-            --surface: #ffffff;
-            --surface-muted: #f8fafc;
-            --border: #e2e8f0;
-            --text: #0f172a;
-            --text-muted: #64748b;
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --admin-bg: #eef2ff;
-            --admin-text: #3730a3;
-            --pelanggan-bg: #ecfdf5;
-            --pelanggan-text: #065f46;
-            --danger-bg: #fef2f2;
-            --danger-border: #fecaca;
-            --danger-text: #b91c1c;
-            --success-bg: #f0fdf4;
-            --success-border: #bbf7d0;
-            --success-text: #15803d;
-            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
-        }
+    <title>@yield('title', 'simakomputer. | Toko Laptop & PC Generasi Terbaru')</title>
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('simakomputer-theme');
+                if (saved === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
 
-        a {
-            color: var(--primary);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .navbar {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: 0.875rem 1.5rem;
-        }
-
-        .navbar-inner {
-            max-width: 1120px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-        }
-
-        .brand {
-            font-size: 1.125rem;
-            font-weight: 700;
-            color: var(--text);
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .brand:hover {
-            text-decoration: none;
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.875rem;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 0.2rem 0.65rem;
-            border-radius: 9999px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
-        }
-
-        .badge-admin {
-            background: var(--admin-bg);
-            color: var(--admin-text);
-        }
-
-        .badge-pelanggan {
-            background: var(--pelanggan-bg);
-            color: var(--pelanggan-text);
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem;
-            flex: 1;
-        }
-
-        .auth-wrapper {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem;
-        }
-
-        .auth-card {
-            width: 100%;
-            max-width: 440px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 1rem;
-            box-shadow: var(--shadow);
-            padding: 2rem;
-        }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 0.875rem;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-            padding: 1.5rem;
-        }
-
-        .auth-header {
-            margin-bottom: 1.5rem;
-            text-align: center;
-        }
-
-        .auth-header h1 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
-        }
-
-        .auth-header p {
-            color: var(--text-muted);
-            font-size: 0.925rem;
-        }
-
-        .form-group {
-            margin-bottom: 1rem;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 0.875rem;
-            font-weight: 600;
-            margin-bottom: 0.375rem;
-            color: var(--text);
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 0.65rem 0.85rem;
-            font-size: 0.95rem;
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            background: var(--surface);
-            color: var(--text);
-            transition: border-color 0.15s, box-shadow 0.15s;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-
-        .form-control.is-invalid {
-            border-color: #ef4444;
-        }
-
-        .error-text {
-            color: var(--danger-text);
-            font-size: 0.8rem;
-            margin-top: 0.3rem;
-        }
-
-        .checkbox-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1.25rem;
-            font-size: 0.875rem;
-        }
-
-        .checkbox-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            color: var(--text-muted);
-            cursor: pointer;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-            padding: 0.65rem 1.15rem;
-            border-radius: 0.5rem;
-            font-size: 0.925rem;
-            font-weight: 600;
-            border: 1px solid transparent;
-            cursor: pointer;
-            transition: background-color 0.15s, border-color 0.15s;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: #ffffff;
-        }
-
-        .btn-primary:hover {
-            background: var(--primary-hover);
-            text-decoration: none;
-        }
-
-        .btn-outline {
-            background: var(--surface);
-            color: var(--text);
-            border-color: var(--border);
-        }
-
-        .btn-outline:hover {
-            background: var(--surface-muted);
-            text-decoration: none;
-        }
-
-        .btn-block {
-            width: 100%;
-        }
-
-        .alert {
-            padding: 0.75rem 1rem;
-            border-radius: 0.5rem;
-            font-size: 0.875rem;
-            margin-bottom: 1.25rem;
-            border: 1px solid transparent;
-        }
-
-        .alert-danger {
-            background: var(--danger-bg);
-            border-color: var(--danger-border);
-            color: var(--danger-text);
-        }
-
-        .alert-success {
-            background: var(--success-bg);
-            border-color: var(--success-border);
-            color: var(--success-text);
-        }
-
-        .auth-footer {
-            margin-top: 1.25rem;
-            text-align: center;
-            font-size: 0.875rem;
-            color: var(--text-muted);
-        }
-
-        .demo-box {
-            margin-top: 1.25rem;
-            padding: 0.85rem 1rem;
-            background: var(--surface-muted);
-            border: 1px dashed var(--border);
-            border-radius: 0.5rem;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .demo-box strong {
-            color: var(--text);
-        }
-
-        .grid {
-            display: grid;
-            gap: 1.25rem;
-        }
-
-        .grid-3 {
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        }
-
-        .stat-label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 0.25rem;
-        }
-
-        .stat-value {
-            font-size: 1.875rem;
-            font-weight: 700;
-            color: var(--text);
-        }
-
-        .page-header {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .page-header h1 {
-            font-size: 1.625rem;
-            font-weight: 700;
-        }
-
-        .page-header p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-
-        .table-wrap {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
-        }
-
-        th, td {
-            text-align: left;
-            padding: 0.75rem 0.875rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        th {
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--text-muted);
-            background: var(--surface-muted);
-        }
-
-        tr:last-child td {
-            border-bottom: none;
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    @auth
-        <header class="navbar">
-            <div class="navbar-inner">
-                <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="brand">
-                    SimaKomputer
-                </a>
-                <div class="nav-actions">
-                    <span class="badge {{ auth()->user()->isAdmin() ? 'badge-admin' : 'badge-pelanggan' }}">
-                        {{ auth()->user()->role }}
-                    </span>
-                    <span style="font-size: 0.9rem; color: var(--text-muted);">
-                        {{ auth()->user()->name }}
-                    </span>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-outline" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;">
-                            Keluar
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </header>
-    @endauth
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn-lavender">
+        Lewati ke konten utama
+    </a>
 
-    @yield('content')
+    <header class="glass-nav sticky top-0 z-40">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-6">
+                <a href="{{ route('home') }}" class="inline-flex items-baseline text-xl font-bold tracking-tight text-[var(--ink-primary)] no-underline">
+                    <span>simakomputer</span><span class="text-[var(--lavender-solid)]">.</span>
+                </a>
+
+                <nav aria-label="Navigasi utama" class="hidden items-center gap-1 md:flex">
+                    <a href="{{ route('home') }}#katalog" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--lavender-soft-text)]">
+                        Katalog
+                    </a>
+                    <a href="{{ route('home') }}#brand" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--lavender-soft-text)]">
+                        Merek
+                    </a>
+                    <a href="{{ route('home') }}#promo" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--lavender-soft-text)]">
+                        Banner Promo
+                    </a>
+                    @auth
+                        <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--lavender-soft-text)]">
+                            {{ auth()->user()->isAdmin() ? 'Panel Admin' : 'Pesanan Saya' }}
+                        </a>
+                    @endauth
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <button
+                    type="button"
+                    data-theme-toggle
+                    aria-pressed="false"
+                    aria-label="Aktifkan mode gelap"
+                    class="btn-glass px-3 text-sm"
+                >
+                    <svg data-icon-moon aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+                    </svg>
+                    <svg data-icon-sun aria-hidden="true" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                    <span data-theme-label class="hidden sm:inline">Gelap</span>
+                </button>
+
+                <a href="{{ route('cart.index') }}" class="btn-glass relative px-3 text-sm" aria-label="Keranjang belanja ({{ $cartCount ?? 0 }} item)">
+                    <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 6h15l-1.5 9h-12z" />
+                        <path d="M6 6 5 3H2" />
+                        <circle cx="9.5" cy="20" r="1.5" />
+                        <circle cx="17.5" cy="20" r="1.5" />
+                    </svg>
+                    <span class="hidden sm:inline">Keranjang</span>
+                    @if (($cartCount ?? 0) > 0)
+                        <span class="tabular-nums inline-flex min-w-5 items-center justify-center rounded-md bg-[var(--lavender-solid)] px-1.5 py-0.5 text-xs font-bold text-white">
+                            {{ $cartCount }}
+                        </span>
+                    @endif
+                </a>
+
+                @auth
+                    <div class="hidden items-center gap-2 md:flex">
+                        <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="btn-glass whitespace-nowrap px-3 text-sm">
+                            <span class="chip-lavender">{{ auth()->user()->role }}</span>
+                            <span class="max-w-36 truncate">{{ auth()->user()->name }}</span>
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="btn-glass whitespace-nowrap px-3 text-sm">
+                                Keluar
+                            </button>
+                        </form>
+                    </div>
+                @else
+                    <div class="hidden items-center gap-2 md:flex">
+                        <a href="{{ route('login') }}" class="btn-glass whitespace-nowrap px-3.5 text-sm">Masuk</a>
+                        <a href="{{ route('register') }}" class="btn-lavender whitespace-nowrap px-4 text-sm">Daftar Akun</a>
+                    </div>
+                @endauth
+
+                <button
+                    type="button"
+                    data-mobile-menu-toggle
+                    aria-expanded="false"
+                    aria-controls="mobile-nav-drawer"
+                    aria-label="Buka menu navigasi"
+                    class="btn-glass px-3 md:hidden"
+                >
+                    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-nav-drawer" data-mobile-menu class="hidden border-t border-[var(--divider)] px-4 py-4 md:hidden">
+            <nav aria-label="Navigasi seluler" class="flex flex-col gap-2">
+                <a href="{{ route('home') }}#katalog" class="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--lavender-soft)]">
+                    Katalog Produk
+                </a>
+                <a href="{{ route('home') }}#brand" class="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--lavender-soft)]">
+                    Merek Pilihan
+                </a>
+                <a href="{{ route('home') }}#promo" class="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--lavender-soft)]">
+                    Banner Promo
+                </a>
+                <a href="{{ route('cart.index') }}" class="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--lavender-soft)]">
+                    Keranjang ({{ $cartCount ?? 0 }})
+                </a>
+                <div class="mt-2 flex flex-col gap-2 border-t border-[var(--divider)] pt-3">
+                    @auth
+                        <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="btn-lavender w-full text-sm">
+                            {{ auth()->user()->isAdmin() ? 'Buka Dashboard Admin' : 'Buka Dashboard Pelanggan' }}
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="btn-glass w-full text-sm">Keluar ({{ auth()->user()->name }})</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="btn-glass w-full text-sm">Masuk ke Akun</a>
+                        <a href="{{ route('register') }}" class="btn-lavender w-full text-sm">Daftar Akun Pelanggan</a>
+                    @endauth
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    @if (session('status') || session('error'))
+        <div class="mx-auto mt-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+            @if (session('status'))
+                <div role="status" class="rounded-xl border border-[var(--success-border)] bg-[var(--success-bg)] px-4 py-3 text-sm font-medium text-[var(--success-text)]">
+                    {{ session('status') }}
+                </div>
+            @endif
+            @if (session('error'))
+                <div role="alert" class="rounded-xl border border-[var(--danger-border)] bg-[var(--danger-bg)] px-4 py-3 text-sm font-medium text-[var(--danger-text)]">
+                    {{ session('error') }}
+                </div>
+            @endif
+        </div>
+    @endif
+
+    <main id="main-content" class="flex-1">
+        @yield('content')
+    </main>
+
+    <footer class="mt-16 border-t border-[var(--divider)] bg-[var(--glass-bg-subtle)] backdrop-blur-md">
+        <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+            <div class="max-w-md space-y-2">
+                <a href="{{ route('home') }}" class="inline-flex items-baseline text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+                    <span>simakomputer</span><span class="text-[var(--lavender-solid)]">.</span>
+                </a>
+                <p class="text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    Toko laptop generasi terbaru dan PC rakitan kustom dengan stok langsung terhubung ke basis data MySQL.
+                </p>
+            </div>
+
+            <nav aria-label="Tautan footer" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-[var(--ink-secondary)]">
+                <a href="{{ route('home') }}#katalog" class="hover:text-[var(--lavender-solid)]">Katalog</a>
+                <a href="{{ route('home') }}#promo" class="hover:text-[var(--lavender-solid)]">Banner Promo</a>
+                <a href="{{ route('cart.index') }}" class="hover:text-[var(--lavender-solid)]">Keranjang</a>
+                @auth
+                    <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="hover:text-[var(--lavender-solid)]">Dashboard</a>
+                @else
+                    <a href="{{ route('login') }}" class="hover:text-[var(--lavender-solid)]">Masuk</a>
+                    <a href="{{ route('register') }}" class="hover:text-[var(--lavender-solid)]">Daftar</a>
+                @endauth
+            </nav>
+        </div>
+    </footer>
 </body>
 </html>
