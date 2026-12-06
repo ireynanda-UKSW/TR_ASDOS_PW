@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Model Eloquent untuk tabel "order_items" (snapshot detail produk, harga satuan, jumlah, dan subtotal per pesanan).
+ */
 #[Fillable([
     'order_id',
     'product_id',
@@ -17,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class OrderItem extends Model
 {
     /**
-     * Get the attributes that should be cast.
+     * Mengatur konversi kolom harga satuan, jumlah, dan subtotal menjadi integer.
      *
      * @return array<string, string>
      */
@@ -31,7 +34,7 @@ class OrderItem extends Model
     }
 
     /**
-     * Parent order.
+     * Relasi Many-to-One: mengarah ke pesanan induk di tabel "orders".
      *
      * @return BelongsTo<Order, $this>
      */
@@ -41,7 +44,7 @@ class OrderItem extends Model
     }
 
     /**
-     * Associated product record if still present.
+     * Relasi Many-to-One: mengarah ke data produk asli di tabel "products" (bisa null jika produk dihapus).
      *
      * @return BelongsTo<Product, $this>
      */
@@ -51,7 +54,7 @@ class OrderItem extends Model
     }
 
     /**
-     * Format unit price in Indonesian Rupiah.
+     * Memformat harga satuan item ke format Rupiah Indonesia.
      */
     public function formattedUnitPrice(): string
     {
@@ -59,7 +62,7 @@ class OrderItem extends Model
     }
 
     /**
-     * Format subtotal in Indonesian Rupiah.
+     * Memformat subtotal (harga satuan x jumlah) ke format Rupiah Indonesia.
      */
     public function formattedSubtotal(): string
     {

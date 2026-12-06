@@ -9,10 +9,14 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Controller manajemen akun pengguna (Admin & Pelanggan) pada Panel Admin.
+ */
 class UserController extends Controller
 {
     /**
-     * List all registered admin and pelanggan accounts.
+     * Menampilkan seluruh akun terdaftar beserta jumlah pesanannya, dilengkapi pencarian nama/email
+     * dan filter berdasarkan peran (admin atau pelanggan).
      */
     public function index(Request $request): View
     {
@@ -44,7 +48,7 @@ class UserController extends Controller
     }
 
     /**
-     * Create a new admin or pelanggan account from the admin portal.
+     * Menambahkan akun Admin atau Pelanggan baru langsung dari Panel Admin.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -74,7 +78,8 @@ class UserController extends Controller
     }
 
     /**
-     * Update a user's role between admin and pelanggan.
+     * Mengubah peran pengguna antara "admin" dan "pelanggan" (dilengkapi pengaman agar admin
+     * tidak dapat menurunkan peran akunnya sendiri).
      */
     public function updateRole(Request $request, User $user): RedirectResponse
     {
@@ -96,7 +101,8 @@ class UserController extends Controller
     }
 
     /**
-     * Delete a user account (excluding the currently logged-in admin).
+     * Menghapus akun pengguna dari tabel "users" (dilengkapi pengaman agar admin tidak menghapus
+     * akun yang sedang aktif dipakai login).
      */
     public function destroy(Request $request, User $user): RedirectResponse
     {

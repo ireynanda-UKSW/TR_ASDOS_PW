@@ -9,10 +9,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
+/**
+ * Controller autentikasi satu pintu (Login, Register Pelanggan, dan Logout) untuk Admin & Pelanggan.
+ */
 class AuthController extends Controller
 {
     /**
-     * Display the login form.
+     * Menampilkan halaman formulir masuk (/login) beserta tombol isi cepat akun demo.
      */
     public function showLogin(): View
     {
@@ -20,7 +23,8 @@ class AuthController extends Controller
     }
 
     /**
-     * Handle an authentication attempt for admin or pelanggan.
+     * Memproses autentikasi email & password, meregenerasi ID sesi untuk keamanan,
+     * lalu mengarahkan Admin ke Dashboard Admin dan Pelanggan langsung ke beranda toko.
      */
     public function login(Request $request): RedirectResponse
     {
@@ -47,7 +51,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Display the registration form for pelanggan.
+     * Menampilkan halaman formulir pendaftaran akun pelanggan baru (/register).
      */
     public function showRegister(): View
     {
@@ -55,7 +59,8 @@ class AuthController extends Controller
     }
 
     /**
-     * Register a new pelanggan account and log them in.
+     * Memvalidasi pendaftaran, membuat akun baru dengan peran selalu dikunci ke "pelanggan",
+     * langsung masuk (auto-login), dan mengarahkan ke beranda toko.
      */
     public function register(Request $request): RedirectResponse
     {
@@ -87,7 +92,8 @@ class AuthController extends Controller
     }
 
     /**
-     * Log the authenticated user out of the application.
+     * Mengakhiri sesi login pengguna saat ini, membersihkan data sesi & token CSRF,
+     * lalu mengarahkan kembali ke halaman /login dengan notifikasi toast.
      */
     public function logout(Request $request): RedirectResponse
     {

@@ -12,10 +12,15 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Controller proses checkout pesanan, pilihan 9 metode pembayaran digital berlogo,
+ * dan pembuat QR code QRIS dinamis sebelum pesanan disimpan secara atomik.
+ */
 class CheckoutController extends Controller
 {
     /**
-     * Display the checkout summary and shipping form.
+     * Menampilkan ringkasan item keranjang, formulir pengiriman, katalog metode pembayaran digital,
+     * serta QR code QRIS asli dinamis sesuai total tagihan keranjang saat ini.
      */
     public function show(Request $request): View|RedirectResponse
     {
@@ -74,7 +79,9 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Create an order from the authenticated pelanggan's cart.
+     * Memvalidasi data penerima & metode pembayaran, lalu menjalankan transaksi database atomik
+     * (DB::transaction + lockForUpdate) untuk mengecek stok, membuat baris orders & order_items,
+     * menghasilkan kode referensi pembayaran, memotong stok produk, dan mengosongkan keranjang.
      */
     public function store(Request $request): RedirectResponse
     {

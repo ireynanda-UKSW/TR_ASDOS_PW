@@ -8,10 +8,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
+/**
+ * Controller halaman etalase publik simakomputer. (beranda toko, filter katalog, dan detail produk).
+ */
 class StorefrontController extends Controller
 {
     /**
-     * Display the simakomputer. storefront with multi-product catalog banners and filterable catalog.
+     * Menampilkan beranda utama toko beserta banner video iklan atas, hero carousel,
+     * spotlight, banner promo, galeri 7 kategori, hitungan merek/kategori, dan daftar produk
+     * yang dapat disaring berdasarkan kata kunci (q), merek, kategori, rentang harga, serta urutan.
      */
     public function index(Request $request): View
     {
@@ -170,7 +175,8 @@ class StorefrontController extends Controller
     }
 
     /**
-     * Display a single product specification page.
+     * Menampilkan halaman detail spesifikasi lengkap satu produk berdasarkan slug-nya,
+     * beserta hingga 3 produk terkait dengan merek atau kategori yang sama (404 jika nonaktif).
      */
     public function show(Product $product): View
     {
@@ -193,7 +199,8 @@ class StorefrontController extends Controller
     }
 
     /**
-     * Match real active catalog products for visual display inside a banner.
+     * Memilih daftar produk katalog aktif yang paling relevan untuk ditampilkan
+     * sebagai mini-kartu produk di dalam banner hero, spotlight, maupun promo strip.
      *
      * @param  Collection<int, Product>  $allProducts
      * @return Collection<int, Product>

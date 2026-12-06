@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Model Eloquent untuk tabel "banners" (banner video iklan atas, hero carousel, spotlight, dan promo strip).
+ */
 #[Fillable([
     'title',
     'subtitle',
@@ -36,7 +39,7 @@ class Banner extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mengatur konversi tipe data urutan tampil (integer) dan status aktif (boolean).
      *
      * @return array<string, string>
      */
@@ -49,7 +52,7 @@ class Banner extends Model
     }
 
     /**
-     * Scope active banners ordered by sort order.
+     * Query scope untuk mengambil banner aktif secara berurutan berdasarkan sort_order lalu id.
      */
     public function scopeActive(Builder $query): Builder
     {
@@ -57,7 +60,7 @@ class Banner extends Model
     }
 
     /**
-     * Determine whether this banner has a video source configured.
+     * Mengecek apakah banner memiliki sumber video (MP4 lokal, URL video, atau tautan YouTube).
      */
     public function hasVideo(): bool
     {
@@ -65,7 +68,8 @@ class Banner extends Model
     }
 
     /**
-     * Extract a privacy-enhanced YouTube embed URL when video_url points to YouTube.
+     * Mengekstrak ID video YouTube dari video_url lalu mengubahnya ke URL embed tanpa kontrol
+     * (autoplay, mute, loop) menggunakan domain youtube-nocookie.com.
      */
     public function youtubeEmbedUrl(): ?string
     {
@@ -84,7 +88,7 @@ class Banner extends Model
     }
 
     /**
-     * Determine whether video_url is a direct MP4/WebM file or URL rather than YouTube.
+     * Mengecek apakah video_url adalah file video langsung (MP4/WebM) dan bukan tautan YouTube.
      */
     public function isDirectVideo(): bool
     {

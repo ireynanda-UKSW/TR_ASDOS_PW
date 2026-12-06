@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * Model Eloquent untuk tabel "users" (menyimpan akun Admin dan Pelanggan).
+ */
 #[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -23,7 +26,7 @@ class User extends Authenticatable
     public const ROLE_PELANGGAN = 'pelanggan';
 
     /**
-     * Get the attributes that should be cast.
+     * Mengatur konversi tipe data otomatis (password otomatis di-hash saat disimpan).
      *
      * @return array<string, string>
      */
@@ -36,7 +39,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Determine whether the user has the admin role.
+     * Mengecek apakah akun pengguna ini memiliki peran Admin.
      */
     public function isAdmin(): bool
     {
@@ -44,7 +47,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Determine whether the user has the pelanggan role.
+     * Mengecek apakah akun pengguna ini memiliki peran Pelanggan.
      */
     public function isPelanggan(): bool
     {
@@ -52,7 +55,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the named dashboard route for the user's role.
+     * Mengembalikan nama rute dashboard tujuan berdasarkan peran pengguna.
      */
     public function dashboardRoute(): string
     {
@@ -60,7 +63,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Orders placed by this user.
+     * Relasi One-to-Many: satu pengguna dapat memiliki banyak pesanan di tabel "orders".
      *
      * @return HasMany<Order, $this>
      */

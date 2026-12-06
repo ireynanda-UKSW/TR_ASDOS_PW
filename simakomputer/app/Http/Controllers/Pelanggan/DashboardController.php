@@ -9,10 +9,14 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Controller halaman Pesanan Saya / Dashboard Pelanggan dan konfirmasi pembayaran milik pelanggan.
+ */
 class DashboardController extends Controller
 {
     /**
-     * Display the pelanggan dashboard with order history and payment status summary.
+     * Menampilkan statistik pesanan pelanggan (total, terbayar, belum bayar, keranjang)
+     * beserta riwayat transaksi lengkap dengan logo pembayaran dan QRIS dinamis.
      */
     public function __invoke(Request $request): View
     {
@@ -38,7 +42,8 @@ class DashboardController extends Controller
     }
 
     /**
-     * Confirm or toggle payment status (Terbayar / Belum Bayar) for the authenticated customer's order.
+     * Memperbarui konfirmasi status pembayaran (Terbayar / Belum Bayar) beserta stempel waktu paid_at.
+     * Memastikan pesanan benar-benar milik pelanggan yang sedang login (HTTP 403 jika milik orang lain).
      */
     public function updatePaymentStatus(Request $request, Order $order): RedirectResponse
     {

@@ -10,10 +10,13 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Controller CRUD katalog produk pada Panel Admin (daftar, tambah, ubah, hapus, upload gambar, dan validasi harga).
+ */
 class ProductController extends Controller
 {
     /**
-     * List all products for admin management.
+     * Menampilkan daftar seluruh produk untuk Admin beserta pencarian kata kunci dan filter merek.
      */
     public function index(Request $request): View
     {
@@ -45,7 +48,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Show the create product form.
+     * Menampilkan formulir tambah produk baru lengkap dengan pilihan merek, kategori, dan gambar preset.
      */
     public function create(): View
     {
@@ -58,7 +61,8 @@ class ProductController extends Controller
     }
 
     /**
-     * Store a newly created product in MySQL.
+     * Memvalidasi input, membuat slug unik otomatis, menyimpan gambar unggahan (jika ada),
+     * lalu menyimpan produk baru ke tabel "products" MySQL.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -74,7 +78,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Show the edit product form.
+     * Menampilkan formulir ubah data spesifikasi, harga, stok, dan foto untuk 1 produk.
      */
     public function edit(Product $product): View
     {
@@ -87,7 +91,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Update an existing product.
+     * Memperbarui data produk di database; jika nama produk berubah, slug unik ikut diperbarui.
      */
     public function update(Request $request, Product $product): RedirectResponse
     {
@@ -106,7 +110,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Delete a product record.
+     * Menghapus satu produk dari tabel "products" dan mengembalikan toast konfirmasi.
      */
     public function destroy(Product $product): RedirectResponse
     {
@@ -119,7 +123,8 @@ class ProductController extends Controller
     }
 
     /**
-     * Validate product form input.
+     * Memvalidasi seluruh input formulir produk, termasuk aturan harga jual minimal Rp 1.000
+     * dan harga coret (original_price) harus lebih besar dari harga jual.
      *
      * @return array<string, mixed>
      */
@@ -157,7 +162,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Upload image if provided, otherwise keep selected local image path.
+     * Menyimpan file gambar unggahan admin ke folder public/images/ atau mempertahankan path preset.
      */
     private function resolveImagePath(Request $request, string $fallbackPath): string
     {
@@ -173,7 +178,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Generate a unique slug for the product name.
+     * Membuat URL slug unik dari nama produk (menambahkan akhiran angka -2, -3 dst. jika sudah dipakai).
      */
     private function uniqueSlug(string $name, ?int $ignoreId = null): string
     {
@@ -195,7 +200,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Local studio preset images available for quick product assignment.
+     * Daftar path gambar lokal siap pakai (preset) agar admin dapat memilih foto produk dengan cepat.
      *
      * @return array<string, string>
      */

@@ -7,10 +7,13 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * Controller pengelolaan keranjang belanja berbasis sesi (khusus akun Pelanggan yang sudah login).
+ */
 class CartController extends Controller
 {
     /**
-     * Display the current shopping cart.
+     * Menampilkan isi keranjang belanja pelanggan dengan menyinkronkan harga dan stok terbaru dari MySQL.
      */
     public function index(Request $request): View
     {
@@ -51,7 +54,8 @@ class CartController extends Controller
     }
 
     /**
-     * Add a product to the session shopping cart.
+     * Menambahkan sejumlah unit produk ke keranjang sesi sambil memastikan produk aktif
+     * dan total kuantitas tidak melebihi stok yang tersedia di database.
      */
     public function add(Request $request, Product $product): RedirectResponse
     {
@@ -75,7 +79,8 @@ class CartController extends Controller
     }
 
     /**
-     * Update the quantity of an item in the cart.
+     * Memperbarui jumlah unit produk di keranjang; jika diset 0 otomatis menghapus item,
+     * dan menolak jika melebihi sisa stok di database.
      */
     public function update(Request $request, Product $product): RedirectResponse
     {
@@ -104,7 +109,7 @@ class CartController extends Controller
     }
 
     /**
-     * Remove a single product from the cart.
+     * Menghapus satu produk tertentu dari keranjang belanja sesi.
      */
     public function remove(Request $request, Product $product): RedirectResponse
     {
@@ -116,7 +121,7 @@ class CartController extends Controller
     }
 
     /**
-     * Remove all items from the cart.
+     * Mengosongkan seluruh item di dalam keranjang belanja sesi sekaligus.
      */
     public function clear(Request $request): RedirectResponse
     {

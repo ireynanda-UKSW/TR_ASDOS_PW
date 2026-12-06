@@ -1,8 +1,15 @@
+/**
+ * Modul JavaScript utama aplikasi simakomputer.
+ * Mengelola tema Terang/Gelap, notifikasi toast pojok kanan atas, navigasi tanpa reload (soft nav),
+ * carousel banner, kontrol upload video ProArt, pemilih pembayaran digital, dan animasi gulir.
+ */
+
 let activeCarouselTimer = null;
 let activeNavController = null;
 let activePreviewObjectUrl = null;
 let globalListenersBound = false;
 
+// Inisialisasi awal saat dokumen HTML selesai dimuat pertama kali
 document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.classList.add('js-ready');
 
@@ -12,6 +19,10 @@ document.addEventListener('DOMContentLoaded', () => {
     initPageWidgets();
 });
 
+/**
+ * Menginisialisasi ulang seluruh widget interaktif halaman (idempoten, aman dipanggil
+ * kembali setiap kali perpindahan halaman lewat soft navigation selesai dilakukan).
+ */
 function initPageWidgets() {
     initThemeToggle();
     initMobileMenu();
@@ -24,6 +35,9 @@ function initPageWidgets() {
     initScrollReveal();
 }
 
+/**
+ * Menangani tombol Escape secara global (didaftarkan sekali) untuk menutup menu navigasi seluler.
+ */
 function initGlobalEscapeHandler() {
     if (globalListenersBound) {
         return;
@@ -48,6 +62,10 @@ function initGlobalEscapeHandler() {
     });
 }
 
+/**
+ * Mengatur tombol ganti mode Terang / Gelap lavender, menyimpan preferensi ke localStorage,
+ * menyinkronkan ikon matahari/bulan, dan menampilkan 1 toast notifikasi tanpa penumpukan.
+ */
 function initThemeToggle() {
     const syncState = () => {
         const isDark = document.documentElement.classList.contains('dark');
@@ -93,6 +111,12 @@ function initThemeToggle() {
     });
 }
 
+/**
+ * Mengelola tumpukan notifikasi toast di pojok kanan atas (window.showToast):
+ * - Auto-dismiss 3,6 detik (jeda otomatis saat kursor diarahkan atau fokus).
+ * - Deduplikasi toast dengan kunci/pesan sama agar diperbarui di tempat tanpa animasi berulang.
+ * - Membatasi maksimal 3 toast tampil bersamaan agar layar tetap rapi.
+ */
 function initToasts() {
     const stack = document.querySelector('[data-toast-stack]');
     if (!stack) {
@@ -227,6 +251,12 @@ function initToasts() {
     };
 }
 
+/**
+ * Menjalankan navigasi antar halaman Admin dan Etalase tanpa hard refresh (PJAX / Soft Navigation):
+ * - Mengambil HTML tujuan lewat fetch (header X-Soft-Nav: 1) dan memperbarui DOM secara selektif.
+ * - Mempertahankan container toast tetap aktif saat berpindah lintas halaman/layout.
+ * - Mendukung tombol Back/Forward browser (history.pushState & popstate) serta redirect 302.
+ */
 function initSoftNavigation() {
     let progressBar = document.querySelector('[data-nav-progress]');
     if (!progressBar) {
@@ -449,6 +479,9 @@ function initSoftNavigation() {
     });
 }
 
+/**
+ * Membuka dan menutup laci menu navigasi pada layar ponsel / tablet.
+ */
 function initMobileMenu() {
     const toggle = document.querySelector('[data-mobile-menu-toggle]');
     const drawer = document.querySelector('[data-mobile-menu]');
@@ -473,6 +506,10 @@ function initMobileMenu() {
     });
 }
 
+/**
+ * Mengendalikan carousel banner utama di beranda (tombol prev/next, dot indikator,
+ * tombol Jeda/Putar, navigasi panah keyboard, dan putar otomatis tiap 6 detik).
+ */
 function initHeroCarousel() {
     if (activeCarouselTimer !== null) {
         window.clearInterval(activeCarouselTimer);
@@ -590,6 +627,10 @@ function initHeroCarousel() {
     startAuto();
 }
 
+/**
+ * Menampilkan status loading dan menonaktifkan tombol submit saat form sedang dikirim
+ * untuk mencegah pengiriman ganda (mendukung event.submitter per tombol).
+ */
 function initLoadingForms() {
     document.querySelectorAll('form[data-loading-form]').forEach((form) => {
         if (!(form instanceof HTMLFormElement) || form.dataset.loadingBound === '1') {
@@ -611,6 +652,10 @@ function initLoadingForms() {
     });
 }
 
+/**
+ * Mengisi otomatis kolom email dan password pada halaman /login saat tombol
+ * "Isi Admin" atau "Isi Pelanggan" diklik.
+ */
 function initDemoQuickFill() {
     document.querySelectorAll('[data-fill-login]').forEach((button) => {
         if (!(button instanceof HTMLElement) || button.dataset.demoBound === '1') {
@@ -630,6 +675,11 @@ function initDemoQuickFill() {
     });
 }
 
+/**
+ * Mengelola tombol "Pilih File MP4" dan "Upload Video" di halaman Admin Banner Iklan:
+ * menampilkan nama & ukuran file terpilih, memutar pratinjau video lokal secara instan,
+ * serta membuka pemilih file otomatis + toast bila Upload Video diklik saat file masih kosong.
+ */
 function initVideoUploadControl() {
     document.querySelectorAll('[data-video-file-input]').forEach((input) => {
         if (!(input instanceof HTMLInputElement) || input.dataset.uploadBound === '1') {
@@ -694,6 +744,10 @@ function initVideoUploadControl() {
     });
 }
 
+/**
+ * Mengelola pemilihan metode pembayaran digital pada halaman /checkout (memperbarui logo,
+ * nomor VA/e-wallet, instruksi, dan kotak QR code QRIS secara dinamis) serta tombol salin kode/payload.
+ */
 function initPaymentSelector() {
     const selector = document.querySelector('[data-payment-selector]');
     if (selector && selector.dataset.paymentBound !== '1') {
@@ -770,6 +824,9 @@ function initPaymentSelector() {
     });
 }
 
+/**
+ * Memastikan elemen video autoplay (muted) langsung berputar setelah perpindahan halaman soft navigation.
+ */
 function initAutoplayVideos() {
     document.querySelectorAll('video[autoplay]').forEach((video) => {
         if (video instanceof HTMLVideoElement) {
@@ -779,6 +836,10 @@ function initAutoplayVideos() {
     });
 }
 
+/**
+ * Menampilkan bagian halaman secara halus saat digulir ke dalam layar (IntersectionObserver);
+ * elemen yang sudah terlihat di viewport awal langsung ditampilkan tanpa jeda.
+ */
 function initScrollReveal() {
     const items = document.querySelectorAll('.reveal-on-scroll:not(.is-visible)');
     if (!items.length) {

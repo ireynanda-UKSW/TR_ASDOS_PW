@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Model Eloquent untuk tabel "products" (katalog laptop, PC rakitan, VGA, monitor, dan komponen).
+ */
 #[Fillable([
     'name',
     'slug',
@@ -60,7 +63,7 @@ class Product extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mengatur konversi tipe data kolom angka (harga, stok) dan boolean (unggulan, aktif).
      *
      * @return array<string, string>
      */
@@ -76,7 +79,7 @@ class Product extends Model
     }
 
     /**
-     * Scope active products visible in the storefront.
+     * Query scope untuk menyaring hanya produk berstatus aktif yang tampil di etalase.
      */
     public function scopeActive(Builder $query): Builder
     {
@@ -84,7 +87,7 @@ class Product extends Model
     }
 
     /**
-     * Get order items referencing this product.
+     * Relasi One-to-Many: daftar baris item pesanan yang pernah membeli produk ini.
      *
      * @return HasMany<OrderItem, $this>
      */
@@ -94,7 +97,7 @@ class Product extends Model
     }
 
     /**
-     * Format price in Indonesian Rupiah.
+     * Memformat harga jual produk menjadi string Rupiah (contoh: Rp 17.899.000).
      */
     public function formattedPrice(): string
     {
@@ -102,7 +105,7 @@ class Product extends Model
     }
 
     /**
-     * Format original price in Indonesian Rupiah when discounted.
+     * Memformat harga coret (sebelum diskon) jika nilainya lebih besar dari harga jual.
      */
     public function formattedOriginalPrice(): ?string
     {
@@ -114,7 +117,7 @@ class Product extends Model
     }
 
     /**
-     * Calculate discount percentage when an original price is set.
+     * Menghitung persentase potongan diskon (hemat %) dari selisih harga asli dan harga jual.
      */
     public function discountPercent(): ?int
     {

@@ -11,10 +11,14 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Controller pengelolaan banner iklan etalase serta editor khusus banner video ProArt (import MP4 / link).
+ */
 class BannerController extends Controller
 {
     /**
-     * List all promotional and brand ad banners with a dedicated Top Video Ad quick manager.
+     * Menampilkan halaman kelola banner: editor cepat Banner Video Iklan Atas (ProArt)
+     * beserta daftar seluruh banner promosi (Hero, Spotlight, Promo Strip).
      */
     public function index(): View
     {
@@ -40,7 +44,8 @@ class BannerController extends Controller
     }
 
     /**
-     * Quickly update the top ProArt video ad banner via uploaded MP4 file or video link.
+     * Memperbarui banner video iklan paling atas (placement: top_ad) melalui unggah file MP4/WebM
+     * (maks 50MB) atau tautan MP4/YouTube, lengkap dengan tautan produk tujuan saat diklik pelanggan.
      */
     public function updateTopAd(Request $request): RedirectResponse
     {
@@ -84,7 +89,7 @@ class BannerController extends Controller
     }
 
     /**
-     * Show the create banner form.
+     * Menampilkan formulir tambah banner iklan baru.
      */
     public function create(): View
     {
@@ -100,7 +105,7 @@ class BannerController extends Controller
     }
 
     /**
-     * Store a new promotional banner.
+     * Memvalidasi dan menyimpan banner iklan baru (termasuk unggah gambar/video jika diisi).
      */
     public function store(Request $request): RedirectResponse
     {
@@ -116,7 +121,7 @@ class BannerController extends Controller
     }
 
     /**
-     * Show the edit banner form.
+     * Menampilkan formulir edit untuk satu banner iklan yang sudah ada.
      */
     public function edit(Banner $banner): View
     {
@@ -128,7 +133,7 @@ class BannerController extends Controller
     }
 
     /**
-     * Update an existing promotional banner.
+     * Memperbarui data, gambar, atau sumber video dari banner iklan yang dipilih.
      */
     public function update(Request $request, Banner $banner): RedirectResponse
     {
@@ -144,7 +149,7 @@ class BannerController extends Controller
     }
 
     /**
-     * Delete a promotional banner.
+     * Menghapus satu banner iklan dari tabel "banners".
      */
     public function destroy(Banner $banner): RedirectResponse
     {
@@ -157,7 +162,8 @@ class BannerController extends Controller
     }
 
     /**
-     * Validate banner form input.
+     * Memvalidasi input formulir banner termasuk posisi penempatan, file gambar (maks 4MB),
+     * dan file video MP4/WebM (maks 50MB).
      *
      * @return array<string, mixed>
      */
@@ -187,7 +193,7 @@ class BannerController extends Controller
     }
 
     /**
-     * Upload banner image if provided, otherwise keep selected local image path.
+     * Menyimpan file gambar/poster banner unggahan ke public/images/ atau memakai path preset.
      */
     private function resolveImagePath(Request $request, string $fallbackPath): string
     {
@@ -203,7 +209,8 @@ class BannerController extends Controller
     }
 
     /**
-     * Save an uploaded MP4/WebM file, clear video if requested, or keep/sanitize the entered video link.
+     * Menentukan sumber video banner: hapus jika dicentang clear_video, simpan file MP4/WebM unggahan
+     * ke public/videos/, atau gunakan tautan video/YouTube yang dimasukkan admin.
      */
     private function resolveVideoUrl(Request $request, ?string $inputUrl): ?string
     {
@@ -231,7 +238,7 @@ class BannerController extends Controller
     }
 
     /**
-     * Local preset banner visuals.
+     * Daftar pilihan gambar visual preset lokal untuk banner iklan.
      *
      * @return array<string, string>
      */

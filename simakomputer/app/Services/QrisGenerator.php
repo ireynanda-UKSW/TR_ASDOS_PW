@@ -7,6 +7,10 @@ use chillerlan\QRCode\Output\QRMarkupSVG;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 
+/**
+ * Service pembuat payload QRIS standar EMVCo / Bank Indonesia dan QR code SVG asli.
+ * Digunakan pada halaman checkout dan dashboard pelanggan untuk pembayaran QRIS dinamis.
+ */
 class QrisGenerator
 {
     public const MERCHANT_NAME = 'SIMAKOMPUTER';
@@ -18,7 +22,13 @@ class QrisGenerator
     public const MERCHANT_NMID = 'ID1026000088991';
 
     /**
-     * Build a standards-compliant EMVCo / Bank Indonesia QRIS dynamic payload with CRC-16/CCITT-FALSE.
+     * Merakit string payload QRIS dinamis sesuai standar EMVCo Merchant-Presented Mode (MPM):
+     * - Tag 00/01 : Format payload (01) & metode dinamis (12 jika ada nominal).
+     * - Tag 26/51 : Identitas jaringan ID.CO.QRIS.WWW dan NMID merchant simakomputer.
+     * - Tag 52/53 : Kode kategori toko elektronik (5732) & mata uang IDR (360).
+     * - Tag 54    : Nominal tagihan otomatis dalam Rupiah.
+     * - Tag 58-62 : Negara (ID), nama merchant, kota, kode pos, dan referensi pesanan.
+     * - Tag 63    : Checksum validasi CRC-16/CCITT-FALSE 4 digit heksadesimal.
      */
     public static function buildPayload(int $amount, string $reference = 'SMK-CHECKOUT'): string
     {
@@ -59,7 +69,8 @@ class QrisGenerator
     }
 
     /**
-     * Render a real ISO/IEC 18004 QR Code as a base64 SVG data URI suitable for <img src="...">.
+     * Mengubah payload QRIS menjadi gambar QR code asli ISO/IEC 18004 berbentuk
+     * data URI Base64 SVG agar tajam di semua layar dan dapat langsung diunduh.
      */
     public static function toSvgDataUri(int $amount, string $reference = 'SMK-CHECKOUT'): string
     {
@@ -79,7 +90,7 @@ class QrisGenerator
     }
 
     /**
-     * Encode an EMVCo Tag-Length-Value segment.
+     * Menyusun satu segmen Tag-Length-Value (TLV) standar EMVCo: [2 digit tag][2 digit panjang][nilai].
      */
     private static function tlv(string $tag, string $value): string
     {
@@ -87,7 +98,8 @@ class QrisGenerator
     }
 
     /**
-     * Compute EMVCo CRC-16/CCITT-FALSE checksum (polynomial 0x1021, initial value 0xFFFF).
+     * Menghitung checksum 4 digit heksadesimal CRC-16/CCITT-FALSE (polinomial 0x1021, awal 0xFFFF)
+     * agar QRIS terbaca valid oleh pemindai e-wallet dan mobile banking.
      */
     public static function crc16(string $data): string
     {

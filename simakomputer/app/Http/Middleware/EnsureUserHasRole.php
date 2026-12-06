@@ -6,10 +6,15 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Middleware pembatas hak akses berdasarkan peran pengguna (admin atau pelanggan).
+ */
 class EnsureUserHasRole
 {
     /**
-     * Handle an incoming request and ensure the authenticated user has one of the allowed roles.
+     * Memeriksa apakah pengguna yang sedang login memiliki salah satu peran yang diizinkan.
+     * - Jika belum login: diarahkan ke halaman /login.
+     * - Jika perannya tidak sesuai (misal pelanggan membuka /admin): mengembalikan HTTP 403.
      *
      * @param  Closure(Request): (Response)  $next
      */

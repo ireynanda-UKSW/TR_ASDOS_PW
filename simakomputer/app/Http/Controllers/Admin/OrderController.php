@@ -9,10 +9,15 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
+/**
+ * Controller pengelolaan pesanan pelanggan di Panel Admin (filter ganda, update status kirim,
+ * dan konfirmasi status pembayaran Terbayar / Belum Bayar).
+ */
 class OrderController extends Controller
 {
     /**
-     * List all customer orders with items, fulfillment status, and payment status filters.
+     * Menampilkan seluruh pesanan pelanggan beserta itemnya, mendukung filter status pengiriman
+     * (menunggu/diproses/dikirim/selesai/dibatalkan) dan status pembayaran (terbayar/belum_bayar).
      */
     public function index(Request $request): View
     {
@@ -43,7 +48,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Update an order's fulfillment status.
+     * Memperbarui status pemrosesan dan pengiriman pesanan pelanggan.
      */
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
@@ -59,7 +64,8 @@ class OrderController extends Controller
     }
 
     /**
-     * Confirm or update an order's payment status (Terbayar / Belum Bayar).
+     * Mengonfirmasi atau mengubah status pembayaran pesanan (Terbayar / Belum Bayar) oleh Admin
+     * serta mencatat atau menghapus stempel waktu paid_at secara otomatis.
      */
     public function updatePaymentStatus(Request $request, Order $order): RedirectResponse
     {

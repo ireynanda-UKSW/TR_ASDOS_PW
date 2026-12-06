@@ -10,10 +10,14 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * Controller halaman utama Dashboard Admin (ringkasan metrik bisnis toko dari MySQL).
+ */
 class DashboardController extends Controller
 {
     /**
-     * Display the admin dashboard with real store metrics from MySQL.
+     * Mengumpulkan metrik real-time (jumlah user, produk aktif, banner aktif, total & pending pesanan,
+     * total pendapatan non-batal), 6 pesanan terbaru, produk stok menipis (<= 5), dan 10 pengguna terbaru.
      */
     public function __invoke(Request $request): View
     {

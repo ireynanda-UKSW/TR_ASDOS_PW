@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Model Eloquent untuk tabel "orders" (menyimpan transaksi pesanan, metode pembayaran digital,
+ * kode referensi/VA, status pembayaran Terbayar/Belum Bayar, dan status pengiriman).
+ */
 #[Fillable([
     'order_code',
     'user_id',
@@ -158,7 +162,7 @@ class Order extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mengatur konversi tipe data total tagihan (integer) dan waktu bayar paid_at (datetime).
      *
      * @return array<string, string>
      */
@@ -171,7 +175,7 @@ class Order extends Model
     }
 
     /**
-     * Customer who placed this order.
+     * Relasi Many-to-One: pengguna (pelanggan) pemilik pesanan ini.
      *
      * @return BelongsTo<User, $this>
      */
@@ -181,7 +185,7 @@ class Order extends Model
     }
 
     /**
-     * Line items included in this order.
+     * Relasi One-to-Many: seluruh baris produk yang dibeli dalam pesanan ini.
      *
      * @return HasMany<OrderItem, $this>
      */
@@ -191,7 +195,7 @@ class Order extends Model
     }
 
     /**
-     * Format total amount in Indonesian Rupiah.
+     * Memformat total tagihan pesanan ke format Rupiah Indonesia.
      */
     public function formattedTotal(): string
     {
@@ -199,7 +203,7 @@ class Order extends Model
     }
 
     /**
-     * Human-readable status label.
+     * Mengembalikan label status pemrosesan/pengiriman pesanan yang mudah dibaca.
      */
     public function statusLabel(): string
     {
@@ -207,7 +211,7 @@ class Order extends Model
     }
 
     /**
-     * Human-readable payment method label.
+     * Mengembalikan nama metode pembayaran yang dipilih pelanggan.
      */
     public function paymentLabel(): string
     {
@@ -217,7 +221,7 @@ class Order extends Model
     }
 
     /**
-     * Metadata array for this order's payment method.
+     * Mengambil metadata lengkap metode pembayaran (logo, label rekening/VA, nomor, dan instruksi).
      *
      * @return array<string, mixed>
      */
@@ -236,7 +240,7 @@ class Order extends Model
     }
 
     /**
-     * Logo path for this order's payment method, if available.
+     * Mengembalikan path file logo SVG resmi metode pembayaran (null jika Bayar di Toko).
      */
     public function paymentLogo(): ?string
     {
@@ -244,7 +248,7 @@ class Order extends Model
     }
 
     /**
-     * Whether this order has been confirmed as paid.
+     * Mengecek apakah pembayaran pesanan sudah dikonfirmasi sebagai Terbayar.
      */
     public function isPaid(): bool
     {
@@ -252,7 +256,7 @@ class Order extends Model
     }
 
     /**
-     * Human-readable payment confirmation status label.
+     * Mengembalikan label status konfirmasi pembayaran ("Terbayar" atau "Belum Bayar").
      */
     public function paymentStatusLabel(): string
     {
@@ -260,7 +264,7 @@ class Order extends Model
     }
 
     /**
-     * Whether this order uses QRIS digital payment.
+     * Mengecek apakah pesanan ini menggunakan metode pembayaran QRIS Instan.
      */
     public function isQris(): bool
     {
@@ -268,7 +272,7 @@ class Order extends Model
     }
 
     /**
-     * Generate the EMVCo QRIS payload string bound to this order's total and code.
+     * Menghasilkan string payload EMVCo QRIS dinamis sesuai total tagihan dan kode pesanan.
      */
     public function qrisPayload(): string
     {
@@ -276,7 +280,7 @@ class Order extends Model
     }
 
     /**
-     * Generate a real scannable SVG data URI QR code for this QRIS order.
+     * Menghasilkan QR code SVG asli (data URI Base64) untuk pesanan QRIS ini.
      */
     public function qrisSvgDataUri(): string
     {
@@ -284,7 +288,8 @@ class Order extends Model
     }
 
     /**
-     * Group digital payment catalog entries for the checkout UI.
+     * Mengelompokkan katalog pembayaran ke 3 kategori (Dompet Digital & QRIS, Virtual Account Bank, Showroom)
+     * untuk ditampilkan pada halaman checkout.
      *
      * @return array<string, array{title: string, methods: array<string, array<string, mixed>>}>
      */
@@ -305,7 +310,7 @@ class Order extends Model
     }
 
     /**
-     * Generate a clean payment reference code for a newly created order.
+     * Membuat kode referensi pembayaran / nomor Virtual Account unik dari metode bayar dan kode pesanan.
      */
     public static function generatePaymentReference(string $method, string $orderCode): string
     {
