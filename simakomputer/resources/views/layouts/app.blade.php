@@ -74,20 +74,22 @@
                     <span data-theme-label class="hidden sm:inline">Gelap</span>
                 </button>
 
-                <a href="{{ route('cart.index') }}" class="btn-glass relative px-3 text-sm" aria-label="Keranjang belanja ({{ $cartCount ?? 0 }} item)">
-                    <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M6 6h15l-1.5 9h-12z" />
-                        <path d="M6 6 5 3H2" />
-                        <circle cx="9.5" cy="20" r="1.5" />
-                        <circle cx="17.5" cy="20" r="1.5" />
-                    </svg>
-                    <span class="hidden sm:inline">Keranjang</span>
-                    @if (($cartCount ?? 0) > 0)
-                        <span class="tabular-nums inline-flex min-w-5 items-center justify-center rounded-md bg-[var(--lavender-solid)] px-1.5 py-0.5 text-xs font-bold text-white">
-                            {{ $cartCount }}
-                        </span>
-                    @endif
-                </a>
+                @unless (auth()->user()?->isAdmin())
+                    <a href="{{ route('cart.index') }}" class="btn-glass relative px-3 text-sm" aria-label="Keranjang belanja ({{ $cartCount ?? 0 }} item)">
+                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 6h15l-1.5 9h-12z" />
+                            <path d="M6 6 5 3H2" />
+                            <circle cx="9.5" cy="20" r="1.5" />
+                            <circle cx="17.5" cy="20" r="1.5" />
+                        </svg>
+                        <span class="hidden sm:inline">Keranjang</span>
+                        @if (($cartCount ?? 0) > 0)
+                            <span class="tabular-nums inline-flex min-w-5 items-center justify-center rounded-md bg-[var(--lavender-solid)] px-1.5 py-0.5 text-xs font-bold text-white">
+                                {{ $cartCount }}
+                            </span>
+                        @endif
+                    </a>
+                @endunless
 
                 @auth
                     <div class="hidden items-center gap-2 md:flex">
@@ -135,13 +137,15 @@
                 <a href="{{ route('home') }}#promo" class="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--lavender-soft)]">
                     Banner Promo
                 </a>
-                <a href="{{ route('cart.index') }}" class="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--lavender-soft)]">
-                    Keranjang ({{ $cartCount ?? 0 }})
-                </a>
+                @unless (auth()->user()?->isAdmin())
+                    <a href="{{ route('cart.index') }}" class="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--lavender-soft)]">
+                        Keranjang ({{ $cartCount ?? 0 }})
+                    </a>
+                @endunless
                 <div class="mt-2 flex flex-col gap-2 border-t border-[var(--divider)] pt-3">
                     @auth
                         <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="btn-lavender w-full text-sm">
-                            {{ auth()->user()->isAdmin() ? 'Buka Dashboard Admin' : 'Buka Dashboard Pelanggan' }}
+                            {{ auth()->user()->isAdmin() ? 'Buka Dashboard Admin' : 'Pesanan Saya' }}
                         </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -175,9 +179,11 @@
                 <nav aria-label="Tautan footer" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-[var(--ink-secondary)]">
                     <a href="{{ route('home') }}#katalog" class="hover:text-[var(--lavender-solid)]">Katalog</a>
                     <a href="{{ route('home') }}#promo" class="hover:text-[var(--lavender-solid)]">Banner Promo</a>
-                    <a href="{{ route('cart.index') }}" class="hover:text-[var(--lavender-solid)]">Keranjang</a>
+                    @unless (auth()->user()?->isAdmin())
+                        <a href="{{ route('cart.index') }}" class="hover:text-[var(--lavender-solid)]">Keranjang</a>
+                    @endunless
                     @auth
-                        <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="hover:text-[var(--lavender-solid)]">Dashboard</a>
+                        <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="hover:text-[var(--lavender-solid)]">{{ auth()->user()->isAdmin() ? 'Dashboard' : 'Pesanan Saya' }}</a>
                         @if (auth()->user()->isAdmin())
                             <a href="{{ route('admin.home') }}" class="hover:text-[var(--lavender-solid)]">Portal Admin</a>
                         @endif

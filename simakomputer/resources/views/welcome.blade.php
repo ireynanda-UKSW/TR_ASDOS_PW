@@ -421,14 +421,8 @@
                                         </div>
 
                                         <div class="flex flex-wrap gap-2">
-                                            <form method="POST" action="{{ route('cart.add', $leadProduct) }}" data-loading-form class="flex-1">
-                                                @csrf
-                                                <button type="submit" data-loading-text="Menambahkan..." class="btn-lavender w-full text-sm" @disabled($leadProduct->stock < 1)>
-                                                    {{ $leadProduct->stock > 0 ? 'Tambah ke Keranjang' : 'Stok Kosong' }}
-                                                </button>
-                                            </form>
-                                            <a href="{{ route('products.show', $leadProduct->slug) }}" class="btn-glass text-sm">
-                                                Spesifikasi
+                                            <a href="{{ route('products.show', $leadProduct->slug) }}" class="btn-lavender w-full text-sm">
+                                                Detail Produk
                                             </a>
                                         </div>
                                     </div>
@@ -673,34 +667,9 @@
                                             </div>
 
                                             <div class="flex gap-2">
-                                                <form method="POST" action="{{ route('cart.add', $product) }}" data-loading-form class="flex-1">
-                                                    @csrf
-                                                    <button type="submit" data-loading-text="Menyimpan..." class="btn-lavender w-full px-3 text-xs" @disabled($product->stock < 1)>
-                                                        {{ $product->stock > 0 ? '+ Tambah' : 'Habis' }}
-                                                    </button>
-                                                </form>
-                                                <button
-                                                    type="button"
-                                                    data-quickview-trigger
-                                                    data-name="{{ $product->name }}"
-                                                    data-brand="{{ $product->brand }}"
-                                                    data-category="{{ $product->category }}"
-                                                    data-generation="{{ $product->generation }}"
-                                                    data-price="{{ $product->formattedPrice() }}"
-                                                    data-stock="{{ $product->stock }}"
-                                                    data-processor="{{ $product->processor }}"
-                                                    data-gpu="{{ $product->gpu }}"
-                                                    data-ram="{{ $product->ram }}"
-                                                    data-storage="{{ $product->storage }}"
-                                                    data-display="{{ $product->display }}"
-                                                    data-description="{{ $product->description }}"
-                                                    data-image="{{ $product->image_path }}"
-                                                    data-detail-url="{{ route('products.show', $product->slug) }}"
-                                                    data-cart-url="{{ route('cart.add', $product) }}"
-                                                    class="btn-glass px-3 text-xs"
-                                                >
-                                                    Cepat
-                                                </button>
+                                                <a href="{{ route('products.show', $product->slug) }}" class="btn-lavender w-full px-3 text-xs">
+                                                    Detail Produk
+                                                </a>
                                             </div>
                                         </div>
                                     </div>
@@ -786,62 +755,5 @@
                 </div>
             </section>
         @endif
-    </div>
-
-    {{-- Accessible Quick-View Spec Modal (Escape & backdrop closable) --}}
-    <div
-        data-quickview-modal
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="quickview-title"
-        class="modal-backdrop fixed inset-0 z-50 hidden flex items-center justify-center p-4"
-    >
-        <div class="glass-modal relative max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6">
-            <div class="flex items-start justify-between gap-4 border-b border-[var(--divider)] pb-4">
-                <div>
-                    <p data-qv-brand class="text-xs font-semibold text-[var(--lavender-soft-text)]"></p>
-                    <h2 id="quickview-title" data-qv-title class="mt-1 text-xl font-bold text-[var(--ink-primary)]"></h2>
-                    <p data-qv-generation class="mt-0.5 text-xs text-[var(--ink-muted)]"></p>
-                </div>
-                <button
-                    type="button"
-                    data-quickview-close
-                    aria-label="Tutup pratinjau cepat"
-                    class="btn-glass min-h-10 px-3 text-sm"
-                >
-                    Tutup
-                </button>
-            </div>
-
-            <div class="mt-5 grid gap-5 sm:grid-cols-12">
-                <div class="overflow-hidden rounded-xl bg-white sm:col-span-5">
-                    <img data-qv-image src="" alt="" width="480" height="360" class="aspect-[4/3] h-full w-full object-contain p-3">
-                </div>
-                <div class="space-y-3 sm:col-span-7">
-                    <div class="flex items-baseline justify-between gap-2">
-                        <span data-qv-price class="tabular-nums text-xl font-bold text-[var(--ink-primary)]"></span>
-                        <span data-qv-stock class="text-xs font-semibold text-[var(--ink-secondary)]"></span>
-                    </div>
-                    <p data-qv-description class="text-sm leading-relaxed text-[var(--ink-secondary)]"></p>
-                    <dl class="space-y-1.5 rounded-xl bg-[var(--glass-bg-subtle)] p-3.5 text-xs">
-                        <div class="flex justify-between gap-3"><dt class="text-[var(--ink-muted)]">Prosesor / Inti</dt><dd data-qv-cpu class="text-right font-semibold text-[var(--ink-primary)]"></dd></div>
-                        <div class="flex justify-between gap-3"><dt class="text-[var(--ink-muted)]">Grafis / Fitur</dt><dd data-qv-gpu class="text-right font-semibold text-[var(--ink-primary)]"></dd></div>
-                        <div class="flex justify-between gap-3"><dt class="text-[var(--ink-muted)]">Memori / Daya</dt><dd data-qv-ram class="text-right font-semibold text-[var(--ink-primary)]"></dd></div>
-                        <div class="flex justify-between gap-3"><dt class="text-[var(--ink-muted)]">Penyimpanan / Port</dt><dd data-qv-storage class="text-right font-semibold text-[var(--ink-primary)]"></dd></div>
-                        <div class="flex justify-between gap-3"><dt class="text-[var(--ink-muted)]">Layar / Sasis</dt><dd data-qv-display class="text-right font-semibold text-[var(--ink-primary)]"></dd></div>
-                    </dl>
-                </div>
-            </div>
-
-            <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--divider)] pt-4">
-                <a data-qv-detail-link href="#" class="btn-glass text-sm">Buka Halaman Lengkap</a>
-                <form data-qv-cart-form method="POST" action="#" data-loading-form>
-                    @csrf
-                    <button type="submit" data-qv-cart-submit data-loading-text="Menyimpan..." class="btn-lavender text-sm">
-                        Tambah ke Keranjang
-                    </button>
-                </form>
-            </div>
-        </div>
     </div>
 @endsection

@@ -159,6 +159,28 @@ class StorefrontAndOrderTest extends TestCase
         $this->assertDatabaseHas('products', ['name' => 'ASUS TUF Gaming A16 (2026)']);
 
         $this->actingAs($admin)
+            ->from(route('admin.products.create'))
+            ->post(route('admin.products.store'), [
+                'name' => 'Mousepad Gaming XL',
+                'brand' => 'ASUS ROG',
+                'category' => 'Aksesori & Audio',
+                'generation' => 'Gen 2026',
+                'processor' => '-',
+                'gpu' => '-',
+                'ram' => '-',
+                'storage' => '-',
+                'display' => '900x400mm',
+                'price' => 75000,
+                'original_price' => 50000,
+                'stock' => 10,
+                'image_path' => '/images/product-rog-scar.jpg',
+                'description' => 'Mousepad gaming.',
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.products.create'))
+            ->assertSessionHasErrors('original_price');
+
+        $this->actingAs($admin)
             ->post(route('admin.banners.store'), [
                 'title' => 'Promo Akhir Tahun simakomputer.',
                 'subtitle' => 'Potongan harga langsung untuk seri laptop OLED terbaru.',

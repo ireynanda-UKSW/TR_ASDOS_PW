@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Pelanggan | simakomputer.')
+@section('title', 'Pesanan Saya | simakomputer.')
 
 @section('content')
     <div class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -8,7 +8,7 @@
             <div>
                 <span class="chip-lavender">Akun Pelanggan</span>
                 <h1 class="mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-                    Dashboard Pelanggan
+                    Pesanan Saya
                 </h1>
                 <p class="mt-1 text-sm text-[var(--ink-secondary)]">
                     Halo, {{ $user->name }} ({{ $user->email }}). Pantau status pesanan, metode pembayaran digital, dan konfirmasi pembayaran Anda di sini.
@@ -20,7 +20,7 @@
             </div>
         </div>
 
-        <section aria-label="Ringkasan akun pelanggan" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section aria-label="Ringkasan akun pelanggan" class="grid gap-4 sm:grid-cols-3">
             <div class="glass-card p-5">
                 <p class="text-xs font-semibold text-[var(--ink-muted)]">Total Pesanan</p>
                 <p class="tabular-nums mt-2 text-2xl font-bold text-[var(--ink-primary)]">{{ $stats['total_orders'] }}</p>
@@ -35,12 +35,6 @@
             <div class="glass-card p-5">
                 <p class="text-xs font-semibold text-[var(--ink-muted)]">Item di Keranjang</p>
                 <p class="tabular-nums mt-2 text-2xl font-bold text-[var(--ink-primary)]">{{ $stats['cart_count'] }}</p>
-            </div>
-            <div class="glass-card p-5">
-                <p class="text-xs font-semibold text-[var(--ink-muted)]">Total Belanja Tercatat</p>
-                <p class="tabular-nums mt-2 text-xl font-bold text-[var(--ink-primary)]">
-                    Rp {{ number_format($stats['total_spent'], 0, ',', '.') }}
-                </p>
             </div>
         </section>
 

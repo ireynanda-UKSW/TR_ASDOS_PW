@@ -85,13 +85,14 @@
 
                 <div>
                     <label for="price" class="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]">Harga Jual (IDR)</label>
-                    <input id="price" type="number" name="price" min="100000" value="{{ old('price', $product->price) }}" required class="field-glass tabular-nums">
+                    <input id="price" type="number" name="price" min="1000" value="{{ old('price', $product->price) }}" required class="field-glass tabular-nums">
                     @error('price')<p class="mt-1 text-xs text-[var(--danger-text)]">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
                     <label for="original_price" class="mb-1.5 block text-sm font-semibold text-[var(--ink-primary)]">Harga Coret / Promo (Opsional)</label>
-                    <input id="original_price" type="number" name="original_price" min="100000" value="{{ old('original_price', $product->original_price) }}" class="field-glass tabular-nums">
+                    <input id="original_price" type="number" name="original_price" min="1000" value="{{ old('original_price', $product->original_price) }}" class="field-glass tabular-nums">
+                    @error('original_price')<p class="mt-1 text-xs text-[var(--danger-text)]">{{ $message }}</p>@enderror
                 </div>
 
                 <div>

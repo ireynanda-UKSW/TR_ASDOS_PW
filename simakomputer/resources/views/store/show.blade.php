@@ -74,26 +74,34 @@
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('cart.add', $product) }}" data-loading-form class="flex flex-wrap items-end gap-3 border-t border-[var(--divider)] pt-5">
-                    @csrf
-                    <div class="w-28">
-                        <label for="quantity" class="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]">Jumlah</label>
-                        <input
-                            id="quantity"
-                            type="number"
-                            name="quantity"
-                            min="1"
-                            max="{{ max(1, $product->stock) }}"
-                            value="1"
-                            class="field-glass tabular-nums text-center"
-                            @disabled($product->stock < 1)
-                        >
+                @unless (auth()->user()?->isAdmin())
+                    <form method="POST" action="{{ route('cart.add', $product) }}" data-loading-form class="flex flex-wrap items-end gap-3 border-t border-[var(--divider)] pt-5">
+                        @csrf
+                        <div class="w-28">
+                            <label for="quantity" class="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]">Jumlah</label>
+                            <input
+                                id="quantity"
+                                type="number"
+                                name="quantity"
+                                min="1"
+                                max="{{ max(1, $product->stock) }}"
+                                value="1"
+                                class="field-glass tabular-nums text-center"
+                                @disabled($product->stock < 1)
+                            >
+                        </div>
+                        <button type="submit" data-loading-text="Menambahkan..." class="btn-lavender flex-1" @disabled($product->stock < 1)>
+                            {{ $product->stock > 0 ? 'Tambah ke Keranjang' : 'Stok Sedang Habis' }}
+                        </button>
+                        <a href="{{ route('cart.index') }}" class="btn-glass">Lihat Keranjang</a>
+                    </form>
+                @else
+                    <div class="flex flex-wrap items-center gap-3 border-t border-[var(--divider)] pt-5">
+                        <a href="{{ route('admin.products.edit', $product) }}" class="btn-lavender">
+                            Edit Produk di Panel Admin
+                        </a>
                     </div>
-                    <button type="submit" data-loading-text="Menambahkan..." class="btn-lavender flex-1" @disabled($product->stock < 1)>
-                        {{ $product->stock > 0 ? 'Tambah ke Keranjang' : 'Stok Sedang Habis' }}
-                    </button>
-                    <a href="{{ route('cart.index') }}" class="btn-glass">Lihat Keranjang</a>
-                </form>
+                @endunless
             </div>
         </section>
 

@@ -16,7 +16,6 @@ function initPageWidgets() {
     initThemeToggle();
     initMobileMenu();
     initHeroCarousel();
-    initQuickViewModal();
     initLoadingForms();
     initDemoQuickFill();
     initVideoUploadControl();
@@ -33,13 +32,6 @@ function initGlobalEscapeHandler() {
 
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') {
-            return;
-        }
-
-        const modal = document.querySelector('[data-quickview-modal]');
-        if (modal && !modal.classList.contains('hidden')) {
-            modal.classList.add('hidden');
-            document.body.style.overflow = '';
             return;
         }
 
@@ -596,87 +588,6 @@ function initHeroCarousel() {
     showSlide(0);
     syncPauseButton();
     startAuto();
-}
-
-function initQuickViewModal() {
-    const modal = document.querySelector('[data-quickview-modal]');
-    if (!modal || modal.dataset.qvBound === '1') {
-        return;
-    }
-    modal.dataset.qvBound = '1';
-
-    const triggers = document.querySelectorAll('[data-quickview-trigger]');
-    const closeButtons = modal.querySelectorAll('[data-quickview-close]');
-    const imgEl = modal.querySelector('[data-qv-image]');
-    const brandEl = modal.querySelector('[data-qv-brand]');
-    const titleEl = modal.querySelector('[data-qv-title]');
-    const generationEl = modal.querySelector('[data-qv-generation]');
-    const priceEl = modal.querySelector('[data-qv-price]');
-    const stockEl = modal.querySelector('[data-qv-stock]');
-    const cpuEl = modal.querySelector('[data-qv-cpu]');
-    const gpuEl = modal.querySelector('[data-qv-gpu]');
-    const ramEl = modal.querySelector('[data-qv-ram]');
-    const storageEl = modal.querySelector('[data-qv-storage]');
-    const displayEl = modal.querySelector('[data-qv-display]');
-    const descEl = modal.querySelector('[data-qv-description]');
-    const detailLink = modal.querySelector('[data-qv-detail-link]');
-    const cartForm = modal.querySelector('[data-qv-cart-form]');
-    const cartSubmit = modal.querySelector('[data-qv-cart-submit]');
-
-    let lastFocused = null;
-
-    const closeModal = () => {
-        modal.classList.add('hidden');
-        document.body.style.overflow = '';
-        if (lastFocused instanceof HTMLElement) {
-            lastFocused.focus();
-        }
-    };
-
-    triggers.forEach((trigger) => {
-        trigger.addEventListener('click', () => {
-            lastFocused = document.activeElement;
-            const d = trigger.dataset;
-
-            if (imgEl) {
-                imgEl.src = d.image || '';
-                imgEl.alt = d.name || 'Foto produk';
-            }
-            if (brandEl) brandEl.textContent = `${d.brand || ''} / ${d.category || ''}`;
-            if (titleEl) titleEl.textContent = d.name || '';
-            if (generationEl) generationEl.textContent = d.generation || '';
-            if (priceEl) priceEl.textContent = d.price || '';
-            if (stockEl) stockEl.textContent = Number(d.stock || 0) > 0 ? `Stok tersedia: ${d.stock} unit` : 'Stok habis';
-            if (cpuEl) cpuEl.textContent = d.processor || '';
-            if (gpuEl) gpuEl.textContent = d.gpu || '';
-            if (ramEl) ramEl.textContent = d.ram || '';
-            if (storageEl) storageEl.textContent = d.storage || '';
-            if (displayEl) displayEl.textContent = d.display || '';
-            if (descEl) descEl.textContent = d.description || '';
-            if (detailLink) detailLink.href = d.detailUrl || '#';
-            if (cartForm) cartForm.action = d.cartUrl || '#';
-            if (cartSubmit) {
-                const inStock = Number(d.stock || 0) > 0;
-                cartSubmit.disabled = !inStock;
-                cartSubmit.textContent = inStock ? 'Tambah ke Keranjang' : 'Stok Kosong';
-            }
-
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            const firstClose = modal.querySelector('[data-quickview-close]');
-            if (firstClose instanceof HTMLElement) {
-                firstClose.focus();
-            }
-        });
-    });
-
-    closeButtons.forEach((btn) => btn.addEventListener('click', closeModal));
-
-    modal.addEventListener('click', (event) => {
-        if (event.target === modal) {
-            closeModal();
-        }
-    });
 }
 
 function initLoadingForms() {

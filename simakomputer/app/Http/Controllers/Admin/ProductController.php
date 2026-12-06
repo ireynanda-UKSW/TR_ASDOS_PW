@@ -135,8 +135,8 @@ class ProductController extends Controller
             'ram' => ['required', 'string', 'max:80'],
             'storage' => ['required', 'string', 'max:100'],
             'display' => ['required', 'string', 'max:140'],
-            'price' => ['required', 'integer', 'min:100000'],
-            'original_price' => ['nullable', 'integer', 'min:100000'],
+            'price' => ['required', 'integer', 'min:1000'],
+            'original_price' => ['nullable', 'integer', 'min:1000', 'gt:price'],
             'stock' => ['required', 'integer', 'min:0'],
             'image_path' => ['required', 'string', 'max:255'],
             'image_file' => ['nullable', 'image', 'max:4096'],
@@ -144,6 +144,7 @@ class ProductController extends Controller
         ], [
             'name.required' => 'Nama produk wajib diisi.',
             'price.required' => 'Harga wajib diisi.',
+            'original_price.gt' => 'Harga coret harus lebih besar dari harga jual.',
             'stock.required' => 'Stok wajib diisi.',
             'description.required' => 'Deskripsi produk wajib diisi.',
         ]);

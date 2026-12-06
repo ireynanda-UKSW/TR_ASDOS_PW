@@ -30,10 +30,8 @@ class DashboardController extends Controller
             'orders' => $orders,
             'stats' => [
                 'total_orders' => $orders->count(),
-                'active_orders' => $orders->whereIn('status', ['menunggu', 'diproses', 'dikirim'])->count(),
                 'paid_orders' => $orders->where('payment_status', Order::PAYMENT_STATUS_PAID)->count(),
                 'unpaid_orders' => $orders->where('payment_status', Order::PAYMENT_STATUS_UNPAID)->where('status', '!=', 'dibatalkan')->count(),
-                'total_spent' => $orders->where('status', '!=', 'dibatalkan')->sum('total_amount'),
                 'cart_count' => $cartCount,
             ],
         ]);

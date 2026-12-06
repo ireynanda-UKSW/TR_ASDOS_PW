@@ -31,7 +31,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(function (Request $request): string {
             $user = $request->user();
 
-            return $user ? route($user->dashboardRoute()) : '/';
+            if (! $user) {
+                return '/';
+            }
+
+            return $user->isAdmin() ? route('admin.dashboard') : route('home');
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

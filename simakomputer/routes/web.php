@@ -27,12 +27,6 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
-    Route::post('/keranjang/tambah/{product}', [CartController::class, 'add'])->name('cart.add');
-    Route::patch('/keranjang/ubah/{product}', [CartController::class, 'update'])->name('cart.update');
-    Route::delete('/keranjang/hapus/{product}', [CartController::class, 'remove'])->name('cart.remove');
-    Route::delete('/keranjang/kosongkan', [CartController::class, 'clear'])->name('cart.clear');
-
     Route::get('/dashboard', function (Request $request) {
         return redirect()->route($request->user()->dashboardRoute());
     })->name('dashboard');
@@ -78,6 +72,12 @@ Route::middleware('auth')->group(function (): void {
         });
 
     Route::middleware('role:pelanggan')->group(function (): void {
+        Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+        Route::post('/keranjang/tambah/{product}', [CartController::class, 'add'])->name('cart.add');
+        Route::patch('/keranjang/ubah/{product}', [CartController::class, 'update'])->name('cart.update');
+        Route::delete('/keranjang/hapus/{product}', [CartController::class, 'remove'])->name('cart.remove');
+        Route::delete('/keranjang/kosongkan', [CartController::class, 'clear'])->name('cart.clear');
+
         Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
         Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
     });

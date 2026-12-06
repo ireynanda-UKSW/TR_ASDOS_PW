@@ -168,7 +168,7 @@ class CheckoutController extends Controller
 
         $statusNote = $order->isPaid()
             ? "Pesanan {$order->order_code} berhasil dibuat dengan status pembayaran Terbayar."
-            : "Pesanan {$order->order_code} berhasil dibuat (Belum Bayar). Lakukan konfirmasi pembayaran di Dashboard Pelanggan.";
+            : "Pesanan {$order->order_code} berhasil dibuat (Belum Bayar). Lakukan konfirmasi pembayaran di halaman Pesanan Saya.";
 
         return redirect()
             ->route('pelanggan.dashboard')

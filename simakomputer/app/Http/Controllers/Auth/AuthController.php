@@ -43,7 +43,7 @@ class AuthController extends Controller
 
         $user = $request->user();
 
-        return redirect()->route($user->dashboardRoute());
+        return redirect()->route($user->isAdmin() ? 'admin.dashboard' : 'home');
     }
 
     /**
@@ -83,7 +83,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route($user->dashboardRoute());
+        return redirect()->route('home');
     }
 
     /**

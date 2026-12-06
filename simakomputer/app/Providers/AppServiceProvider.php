@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('*', function ($view): void {
-            $cart = auth()->check() ? session('cart', []) : [];
+            $cart = auth()->check() && ! auth()->user()->isAdmin() ? session('cart', []) : [];
             $view->with('cartCount', is_array($cart) ? array_sum($cart) : 0);
         });
 
