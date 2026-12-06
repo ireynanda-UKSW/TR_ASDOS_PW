@@ -111,48 +111,77 @@
                                 @endforeach
                             </ul>
 
-                            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--divider)] bg-[var(--glass-bg)] p-3.5">
-                                <div class="space-y-0.5 text-xs">
-                                    <p class="font-semibold text-[var(--ink-primary)]">
-                                        {{ $paymentMeta['account_label'] ?? 'Kode Pembayaran' }}:
-                                        <span class="tabular-nums">{{ $order->payment_reference ?: ($paymentMeta['account_number'] ?? '-') }}</span>
-                                    </p>
-                                    @if ($order->isPaid() && $order->paid_at)
-                                        <p class="text-[var(--success-text)]">Dikonfirmasi terbayar pada {{ $order->paid_at->format('d M Y, H:i') }}</p>
-                                    @else
-                                        <p class="text-[var(--ink-muted)]">{{ $paymentMeta['instruction'] ?? 'Selesaikan pembayaran lalu klik Konfirmasi Terbayar.' }}</p>
-                                    @endif
+                            <div class="mt-4 space-y-3 rounded-xl border border-[var(--divider)] bg-[var(--glass-bg)] p-3.5">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div class="space-y-0.5 text-xs">
+                                        <p class="font-semibold text-[var(--ink-primary)]">
+                                            {{ $paymentMeta['account_label'] ?? 'Kode Pembayaran' }}:
+                                            <span class="tabular-nums">{{ $order->payment_reference ?: ($paymentMeta['account_number'] ?? '-') }}</span>
+                                        </p>
+                                        @if ($order->isPaid() && $order->paid_at)
+                                            <p class="text-[var(--success-text)]">Dikonfirmasi terbayar pada {{ $order->paid_at->format('d M Y, H:i') }}</p>
+                                        @else
+                                            <p class="text-[var(--ink-muted)]">{{ $paymentMeta['instruction'] ?? 'Selesaikan pembayaran lalu klik Konfirmasi Terbayar.' }}</p>
+                                        @endif
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        @if ($order->payment_reference || ! empty($paymentMeta['account_number']))
+                                            <button
+                                                type="button"
+                                                data-copy-text="{{ $order->isQris() ? $order->qrisPayload() : ($order->payment_reference ?: $paymentMeta['account_number']) }}"
+                                                class="btn-glass min-h-9 px-3 py-1.5 text-xs"
+                                            >
+                                                {{ $order->isQris() ? 'Salin Payload QRIS' : 'Salin Kode' }}
+                                            </button>
+                                        @endif
+
+                                        @if ($order->status !== 'dibatalkan')
+                                            <form method="POST" action="{{ route('pelanggan.orders.payment-status', $order) }}" data-loading-form>
+                                                @csrf
+                                                @method('PATCH')
+                                                @if ($order->isPaid())
+                                                    <input type="hidden" name="payment_status" value="{{ \App\Models\Order::PAYMENT_STATUS_UNPAID }}">
+                                                    <button type="submit" data-loading-text="Memperbarui..." class="btn-glass min-h-9 px-3 py-1.5 text-xs">
+                                                        Ubah ke Belum Bayar
+                                                    </button>
+                                                @else
+                                                    <input type="hidden" name="payment_status" value="{{ \App\Models\Order::PAYMENT_STATUS_PAID }}">
+                                                    <button type="submit" data-loading-text="Mengonfirmasi..." class="btn-lavender min-h-9 px-3.5 py-1.5 text-xs">
+                                                        Konfirmasi Terbayar
+                                                    </button>
+                                                @endif
+                                            </form>
+                                        @endif
+                                    </div>
                                 </div>
 
-                                <div class="flex flex-wrap items-center gap-2">
-                                    @if ($order->payment_reference || ! empty($paymentMeta['account_number']))
-                                        <button
-                                            type="button"
-                                            data-copy-text="{{ $order->payment_reference ?: $paymentMeta['account_number'] }}"
-                                            class="btn-glass min-h-9 px-3 py-1.5 text-xs"
+                                @if ($order->isQris() && ! $order->isPaid() && $order->status !== 'dibatalkan')
+                                    @php($orderQrisSvg = $order->qrisSvgDataUri())
+                                    <div class="flex flex-col items-center gap-3.5 rounded-xl border border-[var(--divider)] bg-white p-3.5 text-[#1a142d] sm:flex-row">
+                                        <img
+                                            src="{{ $orderQrisSvg }}"
+                                            alt="QR Code QRIS Pesanan {{ $order->order_code }}"
+                                            width="144"
+                                            height="144"
+                                            class="h-36 w-36 shrink-0 rounded-lg border border-black/10 bg-white p-1 object-contain"
                                         >
-                                            Salin Kode
-                                        </button>
-                                    @endif
-
-                                    @if ($order->status !== 'dibatalkan')
-                                        <form method="POST" action="{{ route('pelanggan.orders.payment-status', $order) }}" data-loading-form>
-                                            @csrf
-                                            @method('PATCH')
-                                            @if ($order->isPaid())
-                                                <input type="hidden" name="payment_status" value="{{ \App\Models\Order::PAYMENT_STATUS_UNPAID }}">
-                                                <button type="submit" data-loading-text="Memperbarui..." class="btn-glass min-h-9 px-3 py-1.5 text-xs">
-                                                    Ubah ke Belum Bayar
-                                                </button>
-                                            @else
-                                                <input type="hidden" name="payment_status" value="{{ \App\Models\Order::PAYMENT_STATUS_PAID }}">
-                                                <button type="submit" data-loading-text="Mengonfirmasi..." class="btn-lavender min-h-9 px-3.5 py-1.5 text-xs">
-                                                    Konfirmasi Terbayar
-                                                </button>
-                                            @endif
-                                        </form>
-                                    @endif
-                                </div>
+                                        <div class="min-w-0 flex-1 space-y-1.5 text-center sm:text-left">
+                                            <img src="/images/payments/qris.svg" alt="QRIS" width="68" height="20" class="mx-auto h-4 w-auto object-contain sm:mx-0">
+                                            <p class="text-xs font-bold">Scan QRIS untuk {{ $order->order_code }}</p>
+                                            <p class="tabular-nums text-xs font-bold text-[#5b35f5]">Nominal Dinamis: {{ $order->formattedTotal() }}</p>
+                                            <p class="text-[11px] text-[#4a4168]">Setelah pembayaran berhasil di aplikasi e-wallet / m-banking Anda, klik tombol <strong>Konfirmasi Terbayar</strong>.</p>
+                                            <a
+                                                href="{{ $orderQrisSvg }}"
+                                                download="qris-{{ $order->order_code }}.svg"
+                                                data-no-soft-nav
+                                                class="inline-flex min-h-8 items-center rounded-lg border border-[#5b35f5]/25 bg-[#f5f1ff] px-3 py-1 text-xs font-semibold text-[#4223b8] hover:bg-[#ede6ff]"
+                                            >
+                                                Unduh QRIS
+                                            </a>
+                                        </div>
+                                    </div>
+                                @endif
                             </div>
 
                             <p class="mt-3 text-xs text-[var(--ink-muted)]">

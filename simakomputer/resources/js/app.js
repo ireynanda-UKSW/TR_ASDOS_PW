@@ -325,7 +325,7 @@ function initSoftNavigation() {
                 credentials: 'same-origin',
                 signal: activeNavController.signal,
                 headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-Soft-Nav': '1',
                     Accept: 'text/html, application/xhtml+xml',
                 },
             });
@@ -846,11 +846,14 @@ function initPaymentSelector() {
             if (!value) {
                 return;
             }
+            const label = value.length > 40 ? 'Payload QRIS berhasil disalin ke clipboard.' : `Kode pembayaran "${value}" berhasil disalin.`;
             try {
                 await navigator.clipboard.writeText(value);
-                window.showToast?.(`Kode pembayaran "${value}" berhasil disalin.`, 'success', { key: 'copy-payment' });
+                window.showToast?.(label, 'success', { key: 'copy-payment' });
             } catch {
-                window.showToast?.(`Nomor pembayaran: ${value}`, 'success', { key: 'copy-payment' });
+                window.showToast?.(value.length > 40 ? 'Payload QRIS siap digunakan.' : `Nomor pembayaran: ${value}`, 'success', {
+                    key: 'copy-payment',
+                });
             }
         });
     });

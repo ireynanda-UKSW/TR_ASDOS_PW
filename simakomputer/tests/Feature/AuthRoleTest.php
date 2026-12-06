@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -91,6 +92,51 @@ class AuthRoleTest extends TestCase
         $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
         $this->get(route('pelanggan.dashboard'))->assertRedirect(route('login'));
         $this->get(route('dashboard'))->assertRedirect(route('login'));
+    }
+
+    public function test_guests_must_login_to_access_cart_and_checkout_features(): void
+    {
+        $product = Product::create([
+            'name' => 'Laptop Uji Auth',
+            'slug' => 'laptop-uji-auth',
+            'brand' => 'ASUS',
+            'category' => 'Laptop Gaming',
+            'generation' => 'Gen 2026',
+            'processor' => 'Ryzen 9',
+            'gpu' => 'RTX 5060',
+            'ram' => '16GB',
+            'storage' => '1TB SSD',
+            'display' => '16" OLED',
+            'price' => 20000000,
+            'stock' => 5,
+            'image_path' => '/images/product-rog-scar.jpg',
+            'description' => 'Produk uji proteksi keranjang.',
+            'is_active' => true,
+        ]);
+
+        $this->get(route('cart.index'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error');
+
+        $this->post(route('cart.add', $product), ['quantity' => 1])
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error');
+
+        $this->patch(route('cart.update', $product), ['quantity' => 2])
+            ->assertRedirect(route('login'));
+
+        $this->delete(route('cart.remove', $product))
+            ->assertRedirect(route('login'));
+
+        $this->delete(route('cart.clear'))
+            ->assertRedirect(route('login'));
+
+        $this->get(route('checkout.show'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error');
+
+        $this->post(route('checkout.store'), [])
+            ->assertRedirect(route('login'));
     }
 
     public function test_generic_dashboard_redirects_according_to_role(): void

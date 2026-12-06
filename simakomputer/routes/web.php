@@ -16,12 +16,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [StorefrontController::class, 'index'])->name('home');
 Route::get('/produk/{product:slug}', [StorefrontController::class, 'show'])->name('products.show');
 
-Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
-Route::post('/keranjang/tambah/{product}', [CartController::class, 'add'])->name('cart.add');
-Route::patch('/keranjang/ubah/{product}', [CartController::class, 'update'])->name('cart.update');
-Route::delete('/keranjang/hapus/{product}', [CartController::class, 'remove'])->name('cart.remove');
-Route::delete('/keranjang/kosongkan', [CartController::class, 'clear'])->name('cart.clear');
-
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
@@ -32,6 +26,12 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/keranjang/tambah/{product}', [CartController::class, 'add'])->name('cart.add');
+    Route::patch('/keranjang/ubah/{product}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/keranjang/hapus/{product}', [CartController::class, 'remove'])->name('cart.remove');
+    Route::delete('/keranjang/kosongkan', [CartController::class, 'clear'])->name('cart.clear');
 
     Route::get('/dashboard', function (Request $request) {
         return redirect()->route($request->user()->dashboardRoute());

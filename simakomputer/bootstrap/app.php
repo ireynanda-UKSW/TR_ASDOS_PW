@@ -17,7 +17,16 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
         ]);
 
-        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectGuestsTo(function (Request $request): string {
+            if ($request->hasSession()) {
+                $request->session()->flash(
+                    'error',
+                    'Silakan masuk ke akun Anda terlebih dahulu untuk mengakses keranjang dan fitur transaksi.'
+                );
+            }
+
+            return route('login');
+        });
 
         $middleware->redirectUsersTo(function (Request $request): string {
             $user = $request->user();

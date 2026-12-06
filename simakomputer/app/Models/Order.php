@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\QrisGenerator;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -256,6 +257,30 @@ class Order extends Model
     public function paymentStatusLabel(): string
     {
         return self::PAYMENT_STATUSES[$this->payment_status] ?? 'Belum Bayar';
+    }
+
+    /**
+     * Whether this order uses QRIS digital payment.
+     */
+    public function isQris(): bool
+    {
+        return $this->payment_method === 'qris';
+    }
+
+    /**
+     * Generate the EMVCo QRIS payload string bound to this order's total and code.
+     */
+    public function qrisPayload(): string
+    {
+        return QrisGenerator::buildPayload($this->total_amount, $this->order_code);
+    }
+
+    /**
+     * Generate a real scannable SVG data URI QR code for this QRIS order.
+     */
+    public function qrisSvgDataUri(): string
+    {
+        return QrisGenerator::toSvgDataUri($this->total_amount, $this->order_code);
     }
 
     /**

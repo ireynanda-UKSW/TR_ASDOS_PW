@@ -132,17 +132,46 @@
                             </button>
                         </div>
 
-                        <div data-payment-qris-box class="{{ $selectedMethod === 'qris' ? 'flex' : 'hidden' }} flex-wrap items-center gap-4 rounded-xl border border-[var(--divider)] bg-white p-3.5 text-[#1a142d]">
-                            <div aria-label="Kode QRIS simakomputer." class="grid h-24 w-24 shrink-0 grid-cols-7 gap-0.5 rounded-lg border-2 border-[#1a142d] bg-white p-1.5">
-                                @foreach ([1,1,1,0,1,1,1, 1,0,1,0,1,0,1, 1,1,1,1,1,1,1, 0,1,0,1,0,1,0, 1,1,1,0,1,0,1, 1,0,1,1,0,1,1, 1,1,1,0,1,1,1] as $bit)
-                                    <span class="{{ $bit ? 'bg-[#1a142d]' : 'bg-white' }} rounded-[1px]"></span>
-                                @endforeach
+                        <div data-payment-qris-box class="{{ $selectedMethod === 'qris' ? 'flex' : 'hidden' }} flex-col items-center gap-4 rounded-2xl border border-[var(--divider)] bg-white p-4 text-[#1a142d] sm:flex-row sm:items-start">
+                            <div class="shrink-0 rounded-xl border border-[#1a142d]/15 bg-white p-2 shadow-sm">
+                                <img
+                                    src="{{ $qrisQrDataUri }}"
+                                    alt="QR Code QRIS simakomputer. untuk nominal Rp {{ number_format($total, 0, ',', '.') }}"
+                                    width="176"
+                                    height="176"
+                                    class="block h-44 w-44 object-contain"
+                                >
                             </div>
-                            <div class="min-w-0 flex-1 space-y-1">
-                                <img src="/images/payments/qris.svg" alt="QRIS" width="76" height="24" class="h-5 w-auto object-contain">
-                                <p class="text-xs font-bold">NMID: ID1026000088991 (simakomputer.)</p>
-                                <p class="tabular-nums text-xs font-semibold text-[#5b35f5]">Nominal: Rp {{ number_format($total, 0, ',', '.') }}</p>
-                                <p class="text-[11px] text-[#4a4168]">Mendukung GoPay, OVO, DANA, ShopeePay, BCA, Mandiri, BRI, dan BNI.</p>
+                            <div class="min-w-0 flex-1 space-y-2 text-center sm:text-left">
+                                <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                                    <img src="/images/payments/qris.svg" alt="QRIS" width="76" height="24" class="h-5 w-auto object-contain">
+                                    <span class="rounded-md bg-[#ede6ff] px-2 py-0.5 text-[11px] font-bold text-[#4223b8]">Dinamis (Nominal Otomatis)</span>
+                                </div>
+                                <div class="space-y-0.5">
+                                    <p class="text-xs font-bold text-[#1a142d]">SIMAKOMPUTER (SALATIGA)</p>
+                                    <p class="tabular-nums text-[11px] text-[#4a4168]">NMID: ID1026000088991 / Ref: {{ $qrisReference }}</p>
+                                    <p class="tabular-nums text-sm font-bold text-[#5b35f5]">Nominal: Rp {{ number_format($total, 0, ',', '.') }}</p>
+                                </div>
+                                <p class="text-[11px] leading-relaxed text-[#4a4168]">
+                                    Pindai QR code asli ini lewat GoPay, OVO, DANA, ShopeePay, BCA, Mandiri, BRI, atau BNI.
+                                </p>
+                                <div class="flex flex-wrap items-center justify-center gap-2 pt-1 sm:justify-start">
+                                    <a
+                                        href="{{ $qrisQrDataUri }}"
+                                        download="qris-simakomputer-{{ $qrisReference }}.svg"
+                                        data-no-soft-nav
+                                        class="inline-flex min-h-9 items-center rounded-lg border border-[#5b35f5]/25 bg-[#f5f1ff] px-3 py-1.5 text-xs font-semibold text-[#4223b8] transition hover:bg-[#ede6ff]"
+                                    >
+                                        Unduh QRIS
+                                    </a>
+                                    <button
+                                        type="button"
+                                        data-copy-text="{{ $qrisPayload }}"
+                                        class="inline-flex min-h-9 items-center rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs font-semibold text-[#1a142d] transition hover:bg-[#f5f1ff]"
+                                    >
+                                        Salin Payload QRIS
+                                    </button>
+                                </div>
                             </div>
                         </div>
 

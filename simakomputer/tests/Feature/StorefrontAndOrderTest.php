@@ -6,6 +6,7 @@ use App\Models\Banner;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\QrisGenerator;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -73,6 +74,7 @@ class StorefrontAndOrderTest extends TestCase
         $this->actingAs($pelanggan)
             ->get(route('checkout.show'))
             ->assertStatus(200)
+            ->assertSee('data:image/svg+xml;base64,', false)
             ->assertSee('/images/payments/qris.svg', false)
             ->assertSee('/images/payments/gopay.svg', false)
             ->assertSee('/images/payments/ovo.svg', false)
@@ -260,5 +262,29 @@ class StorefrontAndOrderTest extends TestCase
             ->assertRedirect(route('admin.banners.index'));
 
         $this->assertTrue($topAd->fresh()->isDirectVideo());
+    }
+
+    public function test_qris_generator_creates_valid_emvco_payload_and_real_svg_qr_code(): void
+    {
+        $payload = QrisGenerator::buildPayload(1950000, 'SMK-20261206-QR01');
+
+        $this->assertStringStartsWith('000201010212', $payload);
+        $this->assertStringContainsString('ID.CO.QRIS.WWW', $payload);
+        $this->assertStringContainsString('5303360', $payload);
+        $this->assertStringContainsString('54071950000', $payload);
+        $this->assertStringContainsString('SIMAKOMPUTER', $payload);
+        $this->assertStringContainsString('SALATIGA', $payload);
+
+        $bodyWithoutCrc = substr($payload, 0, -4);
+        $expectedCrc = QrisGenerator::crc16($bodyWithoutCrc);
+        $this->assertSame($expectedCrc, substr($payload, -4));
+
+        $svgDataUri = QrisGenerator::toSvgDataUri(1950000, 'SMK-20261206-QR01');
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $svgDataUri);
+
+        $decodedSvg = base64_decode(substr($svgDataUri, strlen('data:image/svg+xml;base64,')));
+        $this->assertNotFalse($decodedSvg);
+        $this->assertStringContainsString('<svg', $decodedSvg);
+        $this->assertStringContainsString('<path', $decodedSvg);
     }
 }

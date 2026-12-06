@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\QrisGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +58,8 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Produk di keranjang tidak lagi tersedia.');
         }
 
+        $qrisReference = 'SMK-' . now()->format('Ymd') . '-' . strtoupper(substr(md5($request->user()->id . ':' . $total), 0, 4));
+
         return view('store.checkout', [
             'user' => $request->user(),
             'items' => $items,
@@ -64,6 +67,9 @@ class CheckoutController extends Controller
             'paymentMethods' => Order::PAYMENT_METHODS,
             'paymentCatalog' => Order::PAYMENT_CATALOG,
             'paymentGroups' => Order::groupedPaymentCatalog(),
+            'qrisReference' => $qrisReference,
+            'qrisPayload' => QrisGenerator::buildPayload($total, $qrisReference),
+            'qrisQrDataUri' => QrisGenerator::toSvgDataUri($total, $qrisReference),
         ]);
     }
 
