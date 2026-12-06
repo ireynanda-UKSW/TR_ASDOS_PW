@@ -15,14 +15,36 @@
             </div>
         </div>
 
-        <div class="space-y-2.5">
+        <div class="space-y-3">
+            <form method="GET" action="{{ route('admin.orders.index') }}" role="search" class="flex flex-wrap items-center gap-2">
+                @if ($activeStatus !== '')
+                    <input type="hidden" name="status" value="{{ $activeStatus }}">
+                @endif
+                @if ($activePaymentStatus !== '')
+                    <input type="hidden" name="payment_status" value="{{ $activePaymentStatus }}">
+                @endif
+                <label for="admin-order-search" class="sr-only">Cari pesanan</label>
+                <input
+                    id="admin-order-search"
+                    type="search"
+                    name="q"
+                    value="{{ $activeSearch }}"
+                    placeholder="Cari kode pesanan, nama penerima, telepon, atau email..."
+                    class="field-glass max-w-md text-sm"
+                >
+                <button type="submit" class="btn-lavender text-xs sm:text-sm">Cari Pesanan</button>
+                @if ($activeSearch !== '')
+                    <a href="{{ route('admin.orders.index', array_filter(['status' => $activeStatus, 'payment_status' => $activePaymentStatus])) }}" class="btn-glass text-xs sm:text-sm">Reset</a>
+                @endif
+            </form>
+
             <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-semibold text-[var(--ink-muted)]">Pembayaran:</span>
-                <a href="{{ route('admin.orders.index', array_filter(['status' => $activeStatus])) }}" class="{{ $activePaymentStatus === '' ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
+                <a href="{{ route('admin.orders.index', array_filter(['q' => $activeSearch, 'status' => $activeStatus])) }}" class="{{ $activePaymentStatus === '' ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
                     Semua Pembayaran
                 </a>
                 @foreach ($paymentStatuses as $payKey => $payLabel)
-                    <a href="{{ route('admin.orders.index', array_filter(['status' => $activeStatus, 'payment_status' => $payKey])) }}" class="{{ $activePaymentStatus === $payKey ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
+                    <a href="{{ route('admin.orders.index', array_filter(['q' => $activeSearch, 'status' => $activeStatus, 'payment_status' => $payKey])) }}" class="{{ $activePaymentStatus === $payKey ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
                         {{ $payLabel }}
                     </a>
                 @endforeach
@@ -30,11 +52,11 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-semibold text-[var(--ink-muted)]">Pengiriman:</span>
-                <a href="{{ route('admin.orders.index', array_filter(['payment_status' => $activePaymentStatus])) }}" class="{{ $activeStatus === '' ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
+                <a href="{{ route('admin.orders.index', array_filter(['q' => $activeSearch, 'payment_status' => $activePaymentStatus])) }}" class="{{ $activeStatus === '' ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
                     Semua Status
                 </a>
                 @foreach ($statuses as $key => $label)
-                    <a href="{{ route('admin.orders.index', array_filter(['status' => $key, 'payment_status' => $activePaymentStatus])) }}" class="{{ $activeStatus === $key ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
+                    <a href="{{ route('admin.orders.index', array_filter(['q' => $activeSearch, 'status' => $key, 'payment_status' => $activePaymentStatus])) }}" class="{{ $activeStatus === $key ? 'btn-lavender' : 'btn-glass' }} min-h-9 px-3 py-1.5 text-xs">
                         {{ $label }}
                     </a>
                 @endforeach

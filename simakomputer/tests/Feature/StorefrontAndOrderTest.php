@@ -21,6 +21,7 @@ class StorefrontAndOrderTest extends TestCase
 
         $this->get('/')
             ->assertStatus(200)
+            ->assertSee('navbar-search-desktop', false)
             ->assertSee('simakomputer')
             ->assertSee('/videos/banner-proart-rtx-spark.mp4', false)
             ->assertSee('ASUS ProArt P16 (H7607)')
@@ -48,6 +49,11 @@ class StorefrontAndOrderTest extends TestCase
             ->assertStatus(200)
             ->assertSee('ASUS Motherboard mATX PRIME A520M-K')
             ->assertViewHas('products', fn ($products) => $products->count() === 3 && $products->every(fn ($p) => $p->price <= 2500000));
+
+        $this->get('/?q=ProArt')
+            ->assertStatus(200)
+            ->assertSee('ASUS ProArt P16 (H7607)')
+            ->assertViewHas('products', fn ($products) => $products->count() === 1);
 
         $this->get('/?q=TIDAK_ADA_PRODUK_999')
             ->assertStatus(200)

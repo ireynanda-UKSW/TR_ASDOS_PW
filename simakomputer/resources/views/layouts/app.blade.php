@@ -32,37 +32,62 @@
     </a>
 
     <header class="glass-nav sticky top-0 z-40">
-        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-6">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+            <div class="flex shrink-0 items-center gap-4 xl:gap-5">
                 <a href="{{ route('home') }}" class="inline-flex items-baseline text-xl font-bold tracking-tight text-[var(--ink-primary)] no-underline">
                     <span>simakomputer</span><span class="text-[var(--lavender-solid)]">.</span>
                 </a>
 
-                <nav aria-label="Navigasi utama" class="hidden items-center gap-1 md:flex">
-                    <a href="{{ route('home') }}#katalog" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--lavender-soft-text)]">
+                <nav aria-label="Navigasi utama" class="hidden items-center gap-0.5 md:flex">
+                    <a href="{{ route('home') }}#katalog" class="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--ink-secondary)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--lavender-soft-text)]">
                         Katalog
                     </a>
-                    <a href="{{ route('home') }}#brand" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--lavender-soft-text)]">
+                    <a href="{{ route('home') }}#brand" class="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--ink-secondary)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--lavender-soft-text)]">
                         Merek
                     </a>
-                    <a href="{{ route('home') }}#promo" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--lavender-soft-text)]">
+                    <a href="{{ route('home') }}#promo" class="hidden whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--ink-secondary)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--lavender-soft-text)] xl:inline-flex">
                         Banner Promo
                     </a>
-                    @auth
-                        <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--lavender-soft-text)]">
-                            {{ auth()->user()->isAdmin() ? 'Panel Admin' : 'Pesanan Saya' }}
-                        </a>
-                    @endauth
                 </nav>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-2.5">
+            {{-- Kolom Pencarian Utama Desktop --}}
+            <form
+                method="GET"
+                action="{{ route('home') }}#katalog"
+                role="search"
+                data-soft-search
+                class="relative hidden min-w-0 flex-1 max-w-sm items-center lg:flex xl:max-w-md"
+            >
+                <label for="navbar-search-desktop" class="sr-only">Cari laptop, PC rakitan, atau komponen</label>
+                <svg aria-hidden="true" class="pointer-events-none absolute left-3 h-4 w-4 text-[var(--ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                    id="navbar-search-desktop"
+                    type="search"
+                    name="q"
+                    value="{{ request('q') }}"
+                    placeholder="Cari laptop, RTX 5060, OLED, PC rakitan..."
+                    class="field-glass min-h-10 py-1.5 pr-16 pl-9 text-sm"
+                >
+                <button
+                    type="submit"
+                    class="btn-lavender absolute right-1.5 min-h-8 rounded-lg px-3 py-1 text-xs"
+                >
+                    Cari
+                </button>
+            </form>
+
+            <div class="flex shrink-0 items-center gap-2 sm:gap-2.5">
                 <button
                     type="button"
                     data-theme-toggle
                     aria-pressed="false"
                     aria-label="Aktifkan mode gelap"
-                    class="btn-glass px-3 text-sm"
+                    title="Aktifkan mode gelap"
+                    class="btn-glass h-11 w-11 p-0"
                 >
                     <svg data-icon-moon aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
@@ -71,20 +96,23 @@
                         <circle cx="12" cy="12" r="4" />
                         <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                     </svg>
-                    <span data-theme-label class="hidden sm:inline">Gelap</span>
                 </button>
 
                 @unless (auth()->user()?->isAdmin())
-                    <a href="{{ route('cart.index') }}" class="btn-glass relative px-3 text-sm" aria-label="Keranjang belanja ({{ $cartCount ?? 0 }} item)">
+                    <a
+                        href="{{ route('cart.index') }}"
+                        class="btn-glass relative h-11 w-11 p-0"
+                        title="Keranjang belanja"
+                        aria-label="Keranjang belanja ({{ $cartCount ?? 0 }} item)"
+                    >
                         <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M6 6h15l-1.5 9h-12z" />
                             <path d="M6 6 5 3H2" />
                             <circle cx="9.5" cy="20" r="1.5" />
                             <circle cx="17.5" cy="20" r="1.5" />
                         </svg>
-                        <span class="hidden sm:inline">Keranjang</span>
                         @if (($cartCount ?? 0) > 0)
-                            <span class="tabular-nums inline-flex min-w-5 items-center justify-center rounded-md bg-[var(--lavender-solid)] px-1.5 py-0.5 text-xs font-bold text-white">
+                            <span class="tabular-nums absolute -top-1.5 -right-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--lavender-solid)] px-1.5 py-0.5 text-[11px] font-bold leading-none text-white shadow-sm">
                                 {{ $cartCount }}
                             </span>
                         @endif
@@ -93,8 +121,22 @@
 
                 @auth
                     <div class="hidden items-center gap-2 md:flex">
-                        <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="btn-glass whitespace-nowrap px-3 text-sm">
-                            <span class="chip-lavender">{{ auth()->user()->role }}</span>
+                        <a
+                            href="{{ route(auth()->user()->dashboardRoute()) }}"
+                            title="{{ auth()->user()->isAdmin() ? 'Buka Panel Admin' : 'Buka Pesanan Saya' }}"
+                            class="btn-glass whitespace-nowrap px-3 text-sm"
+                        >
+                            @if (auth()->user()->isAdmin())
+                                <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[var(--lavender-solid)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                                    <path d="m9 12 2 2 4-4" />
+                                </svg>
+                            @else
+                                <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[var(--lavender-solid)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="8" r="4" />
+                                    <path d="M5 20a7 7 0 0 1 14 0" />
+                                </svg>
+                            @endif
                             <span class="max-w-36 truncate">{{ auth()->user()->name }}</span>
                         </a>
                         <form method="POST" action="{{ route('logout') }}">
@@ -126,6 +168,37 @@
             </div>
         </div>
 
+        {{-- Kolom Pencarian Utama Mobile & Tablet --}}
+        <div class="border-t border-[var(--divider)] px-4 py-2 sm:px-6 lg:hidden">
+            <form
+                method="GET"
+                action="{{ route('home') }}#katalog"
+                role="search"
+                data-soft-search
+                class="relative mx-auto flex max-w-7xl items-center"
+            >
+                <label for="navbar-search-mobile" class="sr-only">Cari laptop, PC rakitan, atau komponen</label>
+                <svg aria-hidden="true" class="pointer-events-none absolute left-3 h-4 w-4 text-[var(--ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                    id="navbar-search-mobile"
+                    type="search"
+                    name="q"
+                    value="{{ request('q') }}"
+                    placeholder="Cari laptop, RTX 5060, OLED, PC rakitan..."
+                    class="field-glass min-h-10 py-1.5 pr-16 pl-9 text-sm"
+                >
+                <button
+                    type="submit"
+                    class="btn-lavender absolute right-1.5 min-h-8 rounded-lg px-3 py-1 text-xs"
+                >
+                    Cari
+                </button>
+            </form>
+        </div>
+
         <div id="mobile-nav-drawer" data-mobile-menu class="hidden border-t border-[var(--divider)] px-4 py-4 md:hidden">
             <nav aria-label="Navigasi seluler" class="flex flex-col gap-2">
                 <a href="{{ route('home') }}#katalog" class="rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--lavender-soft)]">
@@ -145,11 +218,22 @@
                 <div class="mt-2 flex flex-col gap-2 border-t border-[var(--divider)] pt-3">
                     @auth
                         <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="btn-lavender w-full text-sm">
-                            {{ auth()->user()->isAdmin() ? 'Buka Dashboard Admin' : 'Pesanan Saya' }}
+                            @if (auth()->user()->isAdmin())
+                                <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                                    <path d="m9 12 2 2 4-4" />
+                                </svg>
+                            @else
+                                <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="8" r="4" />
+                                    <path d="M5 20a7 7 0 0 1 14 0" />
+                                </svg>
+                            @endif
+                            <span>{{ auth()->user()->name }}</span>
                         </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="btn-glass w-full text-sm">Keluar ({{ auth()->user()->name }})</button>
+                            <button type="submit" class="btn-glass w-full text-sm">Keluar</button>
                         </form>
                     @else
                         <a href="{{ route('login') }}" class="btn-glass w-full text-sm">Masuk ke Akun</a>

@@ -72,9 +72,17 @@
                     </button>
                 </div>
 
-                <div class="mt-4 hidden rounded-xl bg-[var(--glass-bg-subtle)] p-3 lg:block">
-                    <p class="truncate text-sm font-bold text-[var(--ink-primary)]">{{ auth()->user()->name }}</p>
-                    <p class="truncate text-xs text-[var(--ink-muted)]">{{ auth()->user()->email }}</p>
+                <div class="mt-4 hidden items-center gap-2.5 rounded-xl bg-[var(--glass-bg-subtle)] p-3 lg:flex">
+                    <span aria-hidden="true" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--lavender-soft)] text-[var(--lavender-solid)]">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                    </span>
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-bold text-[var(--ink-primary)]">{{ auth()->user()->name }}</p>
+                        <p class="truncate text-xs text-[var(--ink-muted)]">{{ auth()->user()->email }}</p>
+                    </div>
                 </div>
             </div>
 

@@ -70,8 +70,10 @@ function initThemeToggle() {
     const syncState = () => {
         const isDark = document.documentElement.classList.contains('dark');
         document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+            const nextLabel = isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
             button.setAttribute('aria-pressed', String(isDark));
-            button.setAttribute('aria-label', isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap');
+            button.setAttribute('aria-label', nextLabel);
+            button.setAttribute('title', nextLabel);
             const label = button.querySelector('[data-theme-label]');
             if (label) {
                 label.textContent = isDark ? 'Terang' : 'Gelap';
@@ -104,8 +106,8 @@ function initThemeToggle() {
             syncState();
             window.showToast?.(
                 nextDark ? 'Mode gelap lavender diaktifkan.' : 'Mode terang lavender diaktifkan.',
-                'success',
-                { key: 'theme' }
+                'info',
+                { key: 'theme', title: nextDark ? 'Mode Gelap' : 'Mode Terang' }
             );
         });
     });
@@ -123,8 +125,8 @@ function initToasts() {
         return;
     }
 
-    const TOAST_DURATION_MS = 3600;
-    const EXIT_DURATION_MS = 140;
+    const TOAST_DURATION_MS = 3800;
+    const EXIT_DURATION_MS = 220;
     const MAX_TOASTS = 3;
 
     const dismissToast = (toast) => {
@@ -136,22 +138,45 @@ function initToasts() {
             window.clearTimeout(toast._toastTimer);
             toast._toastTimer = null;
         }
+        toast.classList.remove('is-bumping');
         toast.classList.add('is-leaving');
         window.setTimeout(() => toast.remove(), EXIT_DURATION_MS);
     };
 
-    const startTimer = (toast) => {
+    const restartProgressBar = (toast) => {
+        const bar = toast.querySelector('[data-toast-progress]');
+        if (!(bar instanceof HTMLElement)) {
+            return;
+        }
+        bar.style.animation = 'none';
+        // Force a minimal single-element animation reset on the progress bar only.
+        void bar.offsetWidth;
+        bar.style.animation = '';
+    };
+
+    const startTimer = (toast, duration = TOAST_DURATION_MS) => {
         if (toast._toastTimer) {
             window.clearTimeout(toast._toastTimer);
         }
-        toast._toastTimer = window.setTimeout(() => dismissToast(toast), TOAST_DURATION_MS);
+        toast._toastRemaining = duration;
+        toast._toastStartedAt = Date.now();
+        toast._toastTimer = window.setTimeout(() => dismissToast(toast), duration);
     };
 
-    const stopTimer = (toast) => {
+    const pauseTimer = (toast) => {
         if (toast._toastTimer) {
             window.clearTimeout(toast._toastTimer);
             toast._toastTimer = null;
+            const elapsed = Date.now() - (toast._toastStartedAt || Date.now());
+            toast._toastRemaining = Math.max(400, (toast._toastRemaining || TOAST_DURATION_MS) - elapsed);
         }
+    };
+
+    const resumeTimer = (toast) => {
+        if (toast.dataset.toastLeaving === '1') {
+            return;
+        }
+        startTimer(toast, toast._toastRemaining || TOAST_DURATION_MS);
     };
 
     const bindToast = (toast) => {
@@ -159,17 +184,49 @@ function initToasts() {
             return;
         }
         toast.dataset.toastBound = '1';
+        toast.style.setProperty('--toast-duration', `${TOAST_DURATION_MS}ms`);
 
         toast.querySelector('[data-toast-close]')?.addEventListener('click', () => dismissToast(toast));
-        toast.addEventListener('mouseenter', () => stopTimer(toast));
-        toast.addEventListener('mouseleave', () => startTimer(toast));
-        toast.addEventListener('focusin', () => stopTimer(toast));
-        toast.addEventListener('focusout', () => startTimer(toast));
+        toast.addEventListener('mouseenter', () => pauseTimer(toast));
+        toast.addEventListener('mouseleave', () => resumeTimer(toast));
+        toast.addEventListener('focusin', () => pauseTimer(toast));
+        toast.addEventListener('focusout', () => resumeTimer(toast));
 
-        startTimer(toast);
+        startTimer(toast, TOAST_DURATION_MS);
     };
 
     stack.querySelectorAll('[data-toast]').forEach(bindToast);
+
+    const resolveMeta = (type, customTitle) => {
+        if (type === 'error') {
+            return {
+                role: 'alert',
+                title: customTitle || 'Perhatian',
+                titleClass: 'text-[13px] font-bold tracking-tight text-[var(--danger-text)]',
+                iconClass: 'toast-icon toast-icon-error',
+                progressClass: 'toast-progress toast-progress-error',
+                svg: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5" /><path d="M12 16.5h.01" /></svg>',
+            };
+        }
+        if (type === 'info') {
+            return {
+                role: 'status',
+                title: customTitle || 'Informasi',
+                titleClass: 'text-[13px] font-bold tracking-tight text-[var(--ink-primary)]',
+                iconClass: 'toast-icon toast-icon-info',
+                progressClass: 'toast-progress toast-progress-info',
+                svg: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>',
+            };
+        }
+        return {
+            role: 'status',
+            title: customTitle || 'Berhasil',
+            titleClass: 'text-[13px] font-bold tracking-tight text-[var(--ink-primary)]',
+            iconClass: 'toast-icon toast-icon-success',
+            progressClass: 'toast-progress toast-progress-success',
+            svg: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>',
+        };
+    };
 
     window.showToast = (message, type = 'success', options = {}) => {
         const cleanMessage = String(message || '').trim();
@@ -177,10 +234,11 @@ function initToasts() {
             return;
         }
 
-        const isError = type === 'error';
+        const safeType = type === 'error' || type === 'info' ? type : 'success';
+        const meta = resolveMeta(safeType, options.title);
         const key = options.key ? String(options.key) : '';
 
-        // Reuse an existing matching toast in place instead of stacking redundant animations.
+        // Perbarui toast yang sama di tempat dengan efek spring bump ringan tanpa menumpuk kartu baru.
         const existing = Array.from(stack.querySelectorAll('[data-toast]:not(.is-leaving)')).find((node) => {
             if (!(node instanceof HTMLElement)) {
                 return false;
@@ -193,11 +251,22 @@ function initToasts() {
         });
 
         if (existing instanceof HTMLElement) {
+            existing.setAttribute('data-toast-type', safeType);
+            existing.setAttribute('role', meta.role);
+            const titleEl = existing.querySelector('[data-toast-title]');
+            if (titleEl) {
+                titleEl.className = meta.titleClass;
+                titleEl.textContent = meta.title;
+            }
             const msgEl = existing.querySelector('[data-toast-message]');
             if (msgEl) {
                 msgEl.textContent = cleanMessage;
             }
-            startTimer(existing);
+            existing.classList.remove('is-bumping');
+            void existing.offsetWidth;
+            existing.classList.add('is-bumping');
+            restartProgressBar(existing);
+            startTimer(existing, TOAST_DURATION_MS);
             return;
         }
 
@@ -211,30 +280,27 @@ function initToasts() {
 
         const el = document.createElement('div');
         el.setAttribute('data-toast', '');
-        el.setAttribute('data-toast-type', type);
+        el.setAttribute('data-toast-type', safeType);
         if (key) {
             el.dataset.toastKey = key;
         }
-        el.setAttribute('role', isError ? 'alert' : 'status');
-        el.className = 'glass-toast pointer-events-auto flex items-start gap-3 p-3.5';
+        el.setAttribute('role', meta.role);
+        el.className = 'glass-toast pointer-events-auto flex items-center gap-3 px-4 pt-3.5 pb-4';
 
         const iconWrap = document.createElement('span');
         iconWrap.setAttribute('aria-hidden', 'true');
-        iconWrap.className = isError
-            ? 'mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)]'
-            : 'mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--success-bg)] text-[var(--success-text)] border border-[var(--success-border)]';
-        iconWrap.innerHTML = isError
-            ? '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 8v5M12 16.5h.01" /></svg>'
-            : '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5" /></svg>';
+        iconWrap.className = meta.iconClass;
+        iconWrap.innerHTML = meta.svg;
 
         const body = document.createElement('div');
         body.className = 'min-w-0 flex-1';
         const title = document.createElement('p');
-        title.className = isError ? 'text-xs font-bold text-[var(--danger-text)]' : 'text-xs font-bold text-[var(--ink-primary)]';
-        title.textContent = isError ? 'Perhatian' : 'Berhasil';
+        title.setAttribute('data-toast-title', '');
+        title.className = meta.titleClass;
+        title.textContent = meta.title;
         const text = document.createElement('p');
         text.setAttribute('data-toast-message', '');
-        text.className = 'mt-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]';
+        text.className = 'mt-0.5 text-xs leading-snug text-[var(--ink-secondary)]';
         text.textContent = cleanMessage;
         body.append(title, text);
 
@@ -242,10 +308,15 @@ function initToasts() {
         closeBtn.type = 'button';
         closeBtn.setAttribute('data-toast-close', '');
         closeBtn.setAttribute('aria-label', 'Tutup notifikasi');
-        closeBtn.className = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--ink-muted)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--ink-primary)]';
+        closeBtn.className = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--ink-muted)] transition hover:bg-[var(--lavender-soft)] hover:text-[var(--ink-primary)]';
         closeBtn.innerHTML = '<svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" /></svg>';
 
-        el.append(iconWrap, body, closeBtn);
+        const progress = document.createElement('span');
+        progress.setAttribute('aria-hidden', 'true');
+        progress.setAttribute('data-toast-progress', '');
+        progress.className = meta.progressClass;
+
+        el.append(iconWrap, body, closeBtn, progress);
         stack.appendChild(el);
         bindToast(el);
     };
@@ -472,6 +543,24 @@ function initSoftNavigation() {
         }
         event.preventDefault();
         navigateTo(link.href, { push: true });
+    });
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches('form[data-soft-search]')) {
+            return;
+        }
+        event.preventDefault();
+        const targetUrl = new URL(form.action || window.location.href, window.location.href);
+        const formData = new FormData(form);
+        targetUrl.search = '';
+        formData.forEach((val, key) => {
+            const text = String(val).trim();
+            if (text !== '') {
+                targetUrl.searchParams.set(key, text);
+            }
+        });
+        navigateTo(targetUrl.href, { push: true });
     });
 
     window.addEventListener('popstate', () => {

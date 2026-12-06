@@ -21,12 +21,23 @@ class OrderController extends Controller
      */
     public function index(Request $request): View
     {
+        $search = trim((string) $request->query('q', ''));
         $status = trim((string) $request->query('status', ''));
         $paymentStatus = trim((string) $request->query('payment_status', ''));
 
         $ordersQuery = Order::query()
             ->with(['user', 'items'])
             ->latest();
+
+        if ($search !== '') {
+            $ordersQuery->where(function ($query) use ($search): void {
+                $query->where('order_code', 'like', "%{$search}%")
+                    ->orWhere('customer_name', 'like', "%{$search}%")
+                    ->orWhere('customer_phone', 'like', "%{$search}%")
+                    ->orWhere('payment_reference', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($u) => $u->where('email', 'like', "%{$search}%"));
+            });
+        }
 
         if ($status !== '' && array_key_exists($status, Order::STATUSES)) {
             $ordersQuery->where('status', $status);
@@ -40,6 +51,7 @@ class OrderController extends Controller
             'orders' => $ordersQuery->get(),
             'statuses' => Order::STATUSES,
             'paymentStatuses' => Order::PAYMENT_STATUSES,
+            'activeSearch' => $search,
             'activeStatus' => $status,
             'activePaymentStatus' => $paymentStatus,
             'paidCount' => Order::query()->where('payment_status', Order::PAYMENT_STATUS_PAID)->count(),
